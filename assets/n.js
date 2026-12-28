@@ -163,11 +163,14 @@ function draw(now){
   }
 }
 
-/* ---------- The eye flies into the O of the wordmark at Notice ---------- */
-var markImg = document.querySelector("#mark img");
+/* ---------- The hero eye sits in the O of the wordmark ---------- */
+var heroEye = N.makeEye($("heroEye"), {stroke:5.6}); setTimeout(function(){ N.openSlow(heroEye, function(){ heroEye.blinks = true; }); }, calm ? 0 : 500);
+
+/* ---------- (legacy) The eye flies into the O of the wordmark at Notice ---------- */
 function placeEye(inO){
   if(!inO){ eyeC.style.removeProperty("--ex"); eyeC.style.removeProperty("--ey"); eyeC.style.removeProperty("--es"); return; }
-  var m = markImg.getBoundingClientRect(), st = cv.getBoundingClientRect(), w = m.width*.142;
+  return;
+  var m = null, st = cv.getBoundingClientRect(), w = m.width*.142;
   eyeC.style.setProperty("--ex", (m.left - st.left + m.width*(.2115 + .071))+"px"); eyeC.style.setProperty("--ey", (m.top - st.top + m.height/2)+"px"); eyeC.style.setProperty("--es", w+"px");
 }
 /* ---------- Scene switching ---------- */
@@ -178,14 +181,14 @@ function onField(){
   if(s !== scene){
     scene = s; scenesEl.forEach(function(el){ el.classList.toggle("on", +el.dataset.s === s); });
     /* the eye: opens at Notice, sits above the wordmark, rests during the ideas, returns as the story's end */
-    eyeC.classList.toggle("on", s === 1 || s === 7); placeEye(s === 1); if(s === 7) eyeC.style.setProperty("--ey", small ? "34%" : "30%"); if(s === 1) setTimeout(function(){ if(scene === 1) placeEye(true); }, 1150);
+    eyeC.classList.toggle("on", s === 1 || s === 7); if(s === 1 || s === 7) eyeC.style.setProperty("--ey", small ? "30%" : "28%");
     if(s === 1 && !eyeOpened){ eyeOpened = true; N.openSlow(bigEye, function(){ bigEye.blinks = true; }); }
     if(s === 6){ eyeOpened = false; bigEye.t = 0; }
     if(s === 7){ bigEye.t = 1; }
     if(s !== 6 && s !== 1 && s !== 7) eyeOpened = false;
   }
   var inField = field.getBoundingClientRect().bottom > innerHeight*.5;
-  var c = inField ? SCENES[s] : (document.getElementById("talk").getBoundingClientRect().top < innerHeight*.5 ? {n:"05", name:"Let’s talk"} : document.getElementById("about").getBoundingClientRect().top < innerHeight*.5 ? {n:"04", name:"About"} : document.getElementById("loop").getBoundingClientRect().top < innerHeight*.5 ? {n:"03", name:"Method"} : {n:"03", name:"Services"});
+  var c = inField ? SCENES[s] : (document.getElementById("talk").getBoundingClientRect().top < innerHeight*.5 ? {n:"05", name:"Let’s talk"} : document.getElementById("about").getBoundingClientRect().top < innerHeight*.5 ? {n:"04", name:"About"} : document.getElementById("how").getBoundingClientRect().top < innerHeight*.5 ? {n:"03", name:"Method"} : {n:"03", name:"Services"});
   pilIx.classList.toggle("on", inField && s >= 2 && s <= 6);
   pilItems.forEach(function(li){ li.classList.toggle("on", +li.dataset.s === s); });
 }
@@ -202,21 +205,21 @@ function loop(){ if(looping) return; looping = true; requestAnimationFrame(funct
    SERVICES: a structured list with one sticky visual; full process opens in a sheet.
    ====================================================================== */
 var SV = [
-  {id:"strategy", name:"Brand Strategy", head:"Give your brand a reason to be remembered.", line:"Know what you stand for, who it’s for, and why they should choose you.",
+  {id:"strategy", who:"For businesses with a good product, and a brand that doesn’t yet say why it’s different.", does:"We research your market and audience, find the position only you can own, and turn it into a clear identity, story and way of speaking.", cta:"Discuss your brand", name:"Brand Strategy", head:"Give your brand a reason to be remembered.", line:"Know what you stand for, who it’s for, and why they should choose you.",
    steps:[["Understand","Your business, goals and limits."],["Investigate","Category, competitors, audience."],["Position","The place only you can own."],["Express","Narrative, voice, messaging."]],
    gets:["Positioning and brand narrative","Audience and competitor landscape","Tone of voice and messaging framework","Identity direction"],
    vis:function(){ var c = ""; var rr = rnd(2); for(var k=0;k<34;k++) c += '<circle class="fil" cx="'+(150+rr()*150).toFixed(0)+'" cy="'+(250+rr()*170).toFixed(0)+'" r="'+(3+rr()*4).toFixed(1)+'" opacity=".55"/>';
      return '<svg viewBox="0 0 600 600">'+c+'<circle class="dr" cx="450" cy="160" r="46"/><circle class="acc" cx="450" cy="160" r="10"/><path class="mut" d="M300 30 V570 M30 300 H570"/><text x="450" y="236" text-anchor="middle">you</text><text x="225" y="450" text-anchor="middle">everyone else</text></svg>'; }},
-  {id:"films", name:"Launch Films", head:"Make your entrance impossible to ignore.", line:"One idea, one film, and a plan for where it lands.",
+  {id:"films", who:"For founders launching a product, a company or a raise.", does:"We find the one idea that makes your launch worth watching, write and storyboard it, shoot the film, and plan where it goes.", cta:"Discuss your launch", name:"Launch Films", head:"Make your entrance impossible to ignore.", line:"One idea, one film, and a plan for where it lands.",
    steps:[["Find the difference","The reason anyone should care."],["Build the idea","One concept for the whole launch."],["Write and board","Script and every shot, agreed."],["Shoot and release","Film, cut-downs, release plan."]],
    gets:["Launch concept and script","Storyboard and creative direction","Hero launch film","Platform cut-downs and release plan"],
    vis:function(){ return '<svg viewBox="0 0 600 600"><rect class="dr" x="20" y="200" width="560" height="234"/><path class="mut" d="M20 160 H580 M20 474 H580"/><g transform="translate(300 317)"><circle class="dr" r="58"/><path class="dr" d="M-40 0 Q0 -40 40 0 Q0 34 -40 0"/><circle class="fil" r="12"/></g><circle class="acc" cx="44" cy="180" r="5"/><text x="58" y="184">REC</text><text x="580" y="184" text-anchor="end">00:00:24:11</text><path class="dr" d="M20 500 H580" opacity=".3"/><path d="M20 500 H246" stroke="#cf5c47" stroke-width="1.6"/></svg>'; }},
-  {id:"ugc", name:"UGC Campaigns", head:"Turn people into part of your brand story.", line:"Campaigns told by creators and customers your audience already trusts.",
+  {id:"ugc", who:"For brands that want people to hear about them from someone they already trust.", does:"We shape a campaign idea, choose creators who fit your audience, brief and coordinate them, and review what worked.", cta:"Plan a campaign", name:"UGC Campaigns", head:"Turn people into part of your brand story.", line:"Campaigns told by creators and customers your audience already trusts.",
    steps:[["Map trust","Who your audience listens to."],["Shape the idea","Something people want to join."],["Brief creators","Fixed message, their own voice."],["Launch and learn","One campaign, read closely."]],
    gets:["Campaign concept and strategy","Creator shortlist with reasoning","Briefs, coordination and production","Publishing plan and campaign review"],
    vis:function(){ var c = "", rr = rnd(9); for(var k=0;k<48;k++){ var a = rr()*6.28, d = 140 + rr()*150; c += '<circle class="'+(k%7 === 0 ? 'acc' : 'fil')+'" cx="'+(300+Math.cos(a)*d).toFixed(0)+'" cy="'+(300+Math.sin(a)*d).toFixed(0)+'" r="'+(k%7 === 0 ? 6 : 3.5)+'" opacity="'+(k%7 === 0 ? 1 : .5)+'"/>'; }
      return '<svg viewBox="0 0 600 600"><circle class="mut" cx="300" cy="300" r="110"/><circle class="mut" cx="300" cy="300" r="200" opacity=".6"/><circle class="mut" cx="300" cy="300" r="280" opacity=".35"/>'+c+'<circle class="dr" cx="300" cy="300" r="20"/><circle class="acc" cx="300" cy="300" r="6"/></svg>'; }},
-  {id:"social", name:"Social & Content Strategy", head:"Build a presence people recognise.", line:"A content system with a point of view, not a stream of posts.",
+  {id:"social", who:"For businesses posting regularly, without a clear identity or direction.", does:"We audit what you have, choose the few themes you’ll own, design formats people recognise, and plan a calendar we refine every month.", cta:"Build your presence", name:"Social & Content Strategy", head:"Build a presence people recognise.", line:"A content system with a point of view, not a stream of posts.",
    steps:[["Audit","What works, what doesn’t."],["Choose pillars","The few things you’ll own."],["Design formats","Recognisable before the logo."],["Run and review","A calendar, refined monthly."]],
    gets:["Social audit","Content pillars and channel roles","Formats, voice and creative direction","Monthly calendars and reviews"],
    vis:function(){ /* a feed grid in which the eye appears: recognition */
@@ -224,7 +227,7 @@ var SV = [
      for(var y=0;y<n;y++) for(var x=0;x<n;x++){ var px = 20 + x*cell + cell/2, py = 20 + y*cell + cell/2, dx = (px-300)/170, dy = (py-300)/(y < 5.5 ? 110 : 100), inside = Math.abs(dy) < 1 - dx*dx*.95 && Math.abs(dx) < 1, ring = Math.abs(Math.hypot(px-300,py-300) - 250) < cell*.55, iris = Math.hypot(px-300,py-300) < 52;
        c += '<rect x="'+(px-cell*.36).toFixed(1)+'" y="'+(py-cell*.36).toFixed(1)+'" width="'+(cell*.72).toFixed(1)+'" height="'+(cell*.72).toFixed(1)+'" class="'+(iris ? 'acc' : (inside || ring) ? 'fil' : 'mut')+'"'+(iris || inside || ring ? '' : ' opacity=".6"')+'/>'; }
      return '<svg viewBox="0 0 600 600">'+c+'</svg>'; }},
-  {id:"intelligence", name:"Brand Intelligence", head:"Understand your brand beyond what meets the eye.", line:"Research, structured into one source of truth your whole team can use.",
+  {id:"intelligence", who:"For teams making brand decisions on instinct, who want evidence.", does:"We study your category, customers, competitors and the online conversation, and organise it into one brand knowledge base your team can use.", cta:"Explore brand intelligence", name:"Brand Intelligence", head:"Understand your brand beyond what meets the eye.", line:"Research, structured into one source of truth your whole team can use.",
    steps:[["Collect","Everything people already say."],["Read five lenses","Category, people, competition, presence, the internet."],["Connect","Gaps, tensions, white space."],["Structure","One brand knowledge base."]],
    gets:["Five-lens brand investigation","Insight map: gaps and white space","Structured brand knowledge base","Guides for using it with AI assistants"],
    note:"Research-led by our team today. A software layer is in development and not offered yet.",
@@ -235,9 +238,9 @@ var track = $("track"), svcVis = $("svcVis");
 SV.forEach(function(s, k){
   var li = document.createElement("li"); li.className = "svc-r" + (k === 0 ? " open" : ""); li.id = "svc-"+s.id;
   li.innerHTML = '<button type="button" class="svc-h" aria-expanded="'+(k === 0)+'" aria-controls="svcd-'+s.id+'"><span class="svc-n">0'+(k+1)+'</span><span class="svc-name">'+s.name+'</span><span class="svc-head">'+s.head+'</span><span class="svc-pm" aria-hidden="true"></span></button>'
-    + '<div class="svc-d" id="svcd-'+s.id+'"><div class="svc-di"><p class="prob">'+s.line+'</p><div class="svc-cols"><div><p class="lbl">What you get</p><ul class="pgets">'+s.gets.map(function(g){ return '<li>'+g+'</li>'; }).join('')+'</ul></div><div><p class="lbl">How it works</p><ol class="psteps">'+s.steps.map(function(x){ return '<li><b>'+x[0]+'</b> '+x[1]+'</li>'; }).join('')+'</ol></div></div>'
+    + '<div class="svc-d" id="svcd-'+s.id+'"><div class="svc-di"><p class="svc-who">'+s.who+'</p><p class="prob">'+s.does+'</p><div class="svc-cols"><div><p class="lbl">What’s included</p><ul class="pgets">'+s.gets.map(function(g){ return '<li>'+g+'</li>'; }).join('')+'</ul></div><div><p class="lbl">How it runs</p><ol class="psteps">'+s.steps.map(function(x){ return '<li><b>'+x[0]+'</b> '+x[1]+'</li>'; }).join('')+'</ol></div></div>'
     + (s.note ? '<p class="svc-note">'+s.note+'</p>' : '')
-    + '<div class="acts"><a class="btn book-svc js-cta" href="#talk" data-svc="'+s.id+'">Book a call about this <span aria-hidden="true">→</span></a><button type="button" class="btn-line open-b" data-k="'+k+'">See the full process</button></div></div></div>';
+    + '<div class="acts"><a class="btn book-svc js-cta" href="#talk" data-svc="'+s.id+'">'+s.cta+' <span aria-hidden="true">→</span></a><button type="button" class="btn-line open-b" data-k="'+k+'">See the full process</button></div></div></div>';
   track.appendChild(li);
   var v = document.createElement("div"); v.className = "sv" + (k === 0 ? " on" : ""); v.innerHTML = s.vis() + '<p class="sv-cap">0'+(k+1)+' · '+s.name+'</p>'; svcVis.appendChild(v);
 });
@@ -250,6 +253,8 @@ svcRows.forEach(function(li, k){
 });
 track.addEventListener("mouseleave", function(){ var o = svcRows.findIndex(function(li){ return li.classList.contains("open"); }); if(o >= 0) showSvc(o); });
 function onReel(){}
+function openSvc(id){ var k = SV.findIndex(function(x){ return x.id === id; }); if(k < 0) return; svcRows.forEach(function(o, j){ o.classList.toggle("open", j === k); o.querySelector(".svc-h").setAttribute("aria-expanded", j === k); }); showSvc(k); }
+document.addEventListener("click", function(ev){ var a = ev.target.closest("[data-open]"); if(!a) return; ev.preventDefault(); openSvc(a.dataset.open); var el = $("svc-"+a.dataset.open); setTimeout(function(){ scrollTo({top: el.getBoundingClientRect().top + scrollY - 96, behavior: calm ? "auto" : "smooth"}); }, 60); });
 
 /* ---------- Full-screen sheet ---------- */
 var sheet = $("sheet"), cur = 0, lastFocus = null;
@@ -290,7 +295,7 @@ $("bookBtn").addEventListener("click", function(ev){
 $("bkX").addEventListener("click", function(){ closeSheet(bookSheet); });
 
 /* ---------- Loop ring ---------- */
-var ring = $("ring"), loopSec = $("loop"), loopEye = N.makeEye($("loopEye"), {stroke:5, open:true}); loopEye.blinks = true;
+var ring = $("ring"), loopSec = $("how"), loopEye = N.makeEye($("loopEye"), {stroke:5, open:true}); loopEye.blinks = true;
 function onLoop(){ var b = loopSec.getBoundingClientRect(), p = clamp(1 - (b.top + b.height)/(innerHeight + b.height), 0, 1); ring.style.transform = "rotate("+(p*220).toFixed(1)+"deg)"; }
 
 /* ---------- Index menu: clip reveal ---------- */

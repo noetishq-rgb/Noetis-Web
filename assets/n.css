@@ -65,7 +65,7 @@ em{font-style:italic;color:var(--brick-tx)}
 .menu-foot{grid-column:1/3;align-self:end;display:flex;justify-content:space-between;margin:0;font-size:13px;color:var(--b45)}
 
 /* ---------- The field ---------- */
-.field{position:relative;height:620vh}
+.field{position:relative;height:560vh;border-top:1px solid var(--line)}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 #fieldCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .eye-c{position:absolute;left:var(--ex,50%);top:var(--ey,50%);width:var(--es,clamp(120px,15vw,210px));aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity 1s var(--ease),transform 1.4s var(--ease),left 1.4s var(--ease),top 1.4s var(--ease),width 1.4s var(--ease);pointer-events:none;z-index:2}
@@ -78,7 +78,8 @@ em{font-style:italic;color:var(--brick-tx)}
 .sc-hint{margin:22px 0 0;font:500 11px var(--mono);color:var(--brick-tx)}
 .sc-0{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 var(--m)}
 .sc-0 .sc-sub{font:500 11px var(--mono);color:var(--b45);margin-top:28px}
-.sc-1{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px var(--m) 0}
+.sc-1{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;padding:0 var(--m) clamp(70px,14vh,140px)}
+.sc-1 .kick{margin-bottom:22px}
 .sc-1 .mark{width:min(50vw,640px);margin-bottom:clamp(36px,6vh,64px)}
 .sc-1 .mark img{display:block;width:100%;height:auto}
 .sc-1 .sc-big{font-size:clamp(32px,4.4vw,72px)}
@@ -142,7 +143,7 @@ em{font-style:italic;color:var(--brick-tx)}
 .loop-t h2{margin-top:26px;font:400 clamp(44px,4.8vw,84px)/.95 var(--serif);letter-spacing:-.02em}
 .loop-steps{list-style:none;margin:44px 0 0;padding:0}
 .loop-steps li{padding:12px 0;font-size:14.5px;border-top:1px solid var(--line);color:var(--b70);font-size:15px}
-.loop-steps b{font:italic 400 22px var(--serif);color:var(--butter);margin-right:8px}
+.loop-steps b{display:inline-block;min-width:118px;font:italic 400 21px var(--serif);color:var(--butter);margin-right:8px}
 
 /* ---------- Full form, about ---------- */
 .sc-full{margin:0;font:400 clamp(30px,4.4vw,78px)/1.04 var(--serif);letter-spacing:-.02em;max-width:18ch}
@@ -250,3 +251,44 @@ em{font-style:italic;color:var(--brick-tx)}
 }
 .calm *,.calm *:before,.calm *:after{transition-duration:0s!important;transition-delay:0s!important;animation:none!important}
 .calm .sheet,.calm .menu{clip-path:none}
+
+/* ---------- Hero ---------- */
+.hero{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:120px var(--m) 40px;position:relative}
+.hero-k{margin:0 0 clamp(26px,4vh,40px);font:400 11px/1 var(--caps);letter-spacing:.34em;text-transform:uppercase;color:var(--b70)}
+.hero-mark{position:relative;width:min(46vw,600px);margin-bottom:clamp(30px,5vh,52px)}
+.hero-mark img{display:block;width:100%;height:auto}
+.hero-eye{position:absolute;left:28.25%;top:50%;width:14.2%;aspect-ratio:1;transform:translate(-50%,-50%);color:var(--butter)}
+.hero h1{margin:0;font:400 clamp(36px,4.6vw,76px)/1.04 var(--serif);letter-spacing:-.02em;max-width:18ch}
+.hero h1 em{color:var(--brick-tx)}
+.hero-sub{margin:22px 0 0;max-width:50ch;color:var(--b70);font-size:clamp(16px,1.25vw,19px);line-height:1.5}
+.hero .hero-cta{margin-top:34px}
+.hero-svcs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:clamp(44px,8vh,80px)}
+.hero-svcs a{font-size:13px;text-decoration:none;color:var(--b70);padding:8px 14px;border:1px solid var(--line);border-radius:99px;transition:color .3s,border-color .3s}
+.hero-svcs a:hover{color:var(--butter);border-color:var(--b45)}
+
+/* ---------- Who we work with ---------- */
+.who{padding:clamp(70px,11vh,120px) var(--m);border-top:1px solid var(--line)}
+.who-l{list-style:none;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,3vw,48px)}
+.who-l li{border-top:1px solid var(--b20);padding-top:24px}
+.who-t{margin:0;font:400 clamp(24px,2.1vw,34px)/1.12 var(--serif);letter-spacing:-.01em;max-width:16ch}
+.who-d{margin:14px 0 0;color:var(--b70);font-size:15px;max-width:36ch}
+.who-go{display:flex;flex-wrap:wrap;gap:18px;margin:22px 0 0;font-size:14px}
+.who-go a{text-decoration:none;border-bottom:1px solid var(--b45);padding-bottom:2px}
+.who-go a::after{content:" →"}
+.who-go a:hover{border-color:var(--butter);color:var(--butter)}
+
+/* ---------- Service details ---------- */
+.svc-who{margin:0 0 12px;font-size:14px;color:var(--brick-tx)}
+
+/* ---------- What happens next ---------- */
+.next{list-style:none;counter-reset:n;margin:clamp(40px,6vh,64px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0 clamp(24px,3vw,48px)}
+.next li{counter-increment:n;border-top:1px solid var(--b20);padding-top:20px;color:var(--b70);font-size:15px}
+.next li::before{content:"0" counter(n);display:block;font:500 11px var(--mono);color:var(--b45);margin-bottom:14px}
+.next b{display:block;color:var(--butter);font:400 clamp(20px,1.6vw,24px)/1.2 var(--serif);margin-bottom:8px}
+
+@media (max-width:860px){
+  .hero{padding-top:100px}
+  .hero-mark{width:82vw}
+  .who-l,.next{grid-template-columns:1fr;gap:30px}
+  .hero-svcs a{font-size:12px;padding:7px 12px}
+}
