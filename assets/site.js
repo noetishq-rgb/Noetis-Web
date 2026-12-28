@@ -241,7 +241,7 @@ function sizeCanvas(){ var r = cv.getBoundingClientRect(); DPR = Math.min(2, dev
 cv.addEventListener("pointermove", function(ev){ var r = cv.getBoundingClientRect(); mouse.x = ev.clientX-r.left; mouse.y = ev.clientY-r.top; mouse.in = true; });
 cv.addEventListener("pointerleave", function(){ mouse.in = false; mouse.x = mouse.y = -999; });
 cv.addEventListener("pointerdown", function(ev){ var r = cv.getBoundingClientRect(); scene.tap(ev.clientX-r.left, ev.clientY-r.top); });
-var INK = "#050505", BRICK = "#A33A2A", CREAM = "#fffaee", rnd = Math.random;
+var INK = "#F6E7C1", BRICK = "#A33A2A", CREAM = "#fffaee", rnd = Math.random;
 var scene = { i:0, st:null,
   init:function(i){
     this.i = i; var s = this.st = {t:0}, n, k;
@@ -267,7 +267,7 @@ var scene = { i:0, st:null,
     if(i === 0){
       var ns = s.nodes.slice(); if(mouse.in) ns.push({x:mouse.x, y:mouse.y, r:7, me:true});
       var R = Math.min(W,H)*.24;
-      for(var a=0;a<ns.length;a++) for(var b=a+1;b<ns.length;b++){ var d = Math.hypot(ns[a].x-ns[b].x, ns[a].y-ns[b].y); if(d < R){ var me = ns[a].me||ns[b].me; ctx.strokeStyle = me ? "rgba(163,58,42,"+(1-d/R).toFixed(2)+")" : "rgba(5,5,5,"+((1-d/R)*.5).toFixed(2)+")"; ctx.lineWidth = me ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(ns[a].x,ns[a].y); ctx.lineTo(ns[b].x,ns[b].y); ctx.stroke(); } }
+      for(var a=0;a<ns.length;a++) for(var b=a+1;b<ns.length;b++){ var d = Math.hypot(ns[a].x-ns[b].x, ns[a].y-ns[b].y); if(d < R){ var me = ns[a].me||ns[b].me; ctx.strokeStyle = me ? "rgba(163,58,42,"+(1-d/R).toFixed(2)+")" : "rgba(246,231,193,"+((1-d/R)*.5).toFixed(2)+")"; ctx.lineWidth = me ? 1.6 : 1; ctx.beginPath(); ctx.moveTo(ns[a].x,ns[a].y); ctx.lineTo(ns[b].x,ns[b].y); ctx.stroke(); } }
       ns.forEach(function(n){ ctx.beginPath(); ctx.arc(n.x,n.y,n.r,0,7); ctx.fillStyle = n.me ? BRICK : INK; ctx.fill(); if(n.me){ ctx.beginPath(); ctx.arc(n.x,n.y,16,0,7); ctx.strokeStyle = BRICK; ctx.lineWidth = 1.2; ctx.stroke(); } });
     }
     if(i === 1){
@@ -282,7 +282,7 @@ var scene = { i:0, st:null,
     }
     if(i === 3){
       var bw = W/s.bars.length, base = H*.78;
-      s.bars.forEach(function(b,k){ var x = k*bw, h = (b.sig ? .55+b.v*.6 : b.v)*H*.55, near = Math.abs(x-s.scan) < W*.12; ctx.fillStyle = b.sig && near ? BRICK : "rgba(5,5,5,"+(near ? .55 : .2)+")"; ctx.fillRect(x+1, base-h, Math.max(1,bw-2.5), h); if(b.sig && near){ ctx.fillStyle = BRICK; ctx.beginPath(); ctx.arc(x+bw/2, base-h-10, 3, 0, 7); ctx.fill(); } });
+      s.bars.forEach(function(b,k){ var x = k*bw, h = (b.sig ? .55+b.v*.6 : b.v)*H*.55, near = Math.abs(x-s.scan) < W*.12; ctx.fillStyle = b.sig && near ? BRICK : "rgba(246,231,193,"+(near ? .55 : .2)+")"; ctx.fillRect(x+1, base-h, Math.max(1,bw-2.5), h); if(b.sig && near){ ctx.fillStyle = BRICK; ctx.beginPath(); ctx.arc(x+bw/2, base-h-10, 3, 0, 7); ctx.fill(); } });
       ctx.strokeStyle = INK; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0,base+.5); ctx.lineTo(W,base+.5); ctx.stroke();
       ctx.strokeStyle = BRICK; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(s.scan,16); ctx.lineTo(s.scan,base); ctx.stroke();
       var found = s.bars.filter(function(b,k){ return b.sig && Math.abs(k*bw-s.scan) < W*.12; }).length;
@@ -290,7 +290,7 @@ var scene = { i:0, st:null,
     }
     if(i === 4){
       var pts = s.pts, segs = pts.length-1, pr = s.prog*segs;
-      pts.forEach(function(p,k){ var lit = k <= pr; ctx.beginPath(); ctx.arc(p.x,p.y, lit?5:3.5, 0, 7); ctx.fillStyle = lit ? INK : "rgba(5,5,5,.3)"; ctx.fill(); if(lit){ ctx.fillStyle = k === Math.floor(pr) ? BRICK : "rgba(5,5,5,.6)"; ctx.font = "500 15px Cormorant Garamond, serif"; ctx.fillText(p.label, p.x-20, p.y + (k%2 ? 26 : -14)); } });
+      pts.forEach(function(p,k){ var lit = k <= pr; ctx.beginPath(); ctx.arc(p.x,p.y, lit?5:3.5, 0, 7); ctx.fillStyle = lit ? INK : "rgba(246,231,193,.3)"; ctx.fill(); if(lit){ ctx.fillStyle = k === Math.floor(pr) ? BRICK : "rgba(246,231,193,.6)"; ctx.font = "500 15px Cormorant Garamond, serif"; ctx.fillText(p.label, p.x-20, p.y + (k%2 ? 26 : -14)); } });
       ctx.strokeStyle = BRICK; ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
       for(var k2=0;k2<segs && k2<pr;k2++){ var a0 = pts[k2], a1 = pts[k2+1], f = Math.min(1, pr-k2), mx = (a0.x+a1.x)/2, my = (a0.y+a1.y)/2 + (k2%2 ? 40 : -40);
         for(var q=1;q<=20*f;q++){ var u = q/20, x = (1-u)*(1-u)*a0.x + 2*(1-u)*u*mx + u*u*a1.x, y = (1-u)*(1-u)*a0.y + 2*(1-u)*u*my + u*u*a1.y; ctx.lineTo(x,y); } }
