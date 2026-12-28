@@ -26,13 +26,13 @@ var SCENES = [
 var field = $("top"), cv = $("fieldCv"), ctx = cv.getContext("2d");
 var scenesEl = Array.prototype.slice.call(document.querySelectorAll(".sc"));
 var eyeC = document.querySelector(".eye-c"), bigEye = N.makeEye($("bigEye"), {stroke:5.6});
-var cNum = $("cNum"), cName = $("cName"), cLetters = Array.prototype.slice.call(document.querySelectorAll("#cLetters b"));
+var pilIx = $("pilIx"), pilItems = Array.prototype.slice.call(pilIx.querySelectorAll("li"));
 var W = 0, H = 0, dpr = 1, scene = -1, local = 0, ptr = {x:-999, y:-999, on:false}, ripples = [], eyeOpened = false;
 
 /* ---------- Points ---------- */
 var NOISE = ["Sponsored","For you","Swipe up","50% off","Trending","Link in bio","Limited time","Going viral","New drop","POV:","Don’t miss this","Tap to see more","Wait for it","10 tips","Breaking:","seen 3h ago","3 new notifications","You won’t believe"];
 var MEANING = ["a reason","a person","a story","a feeling","a memory","meaning","trust","someone","why","care","listen","remember","human","notice"];
-var r = rnd(11), P = [], COUNT = small ? 240 : 520, NODES = small ? 42 : 72, WORDS = small ? 34 : 90;
+var r = rnd(11), P = [], COUNT = small ? 200 : 380, NODES = small ? 42 : 72, WORDS = 0;
 for(var i=0;i<COUNT;i++) P.push({x:0, y:0, vx:0, vy:0, rx:r(), ry:r(), ph:r()*6.28, sp:.3+r()*.7, s:.6+r()*1.5, w: i < WORDS ? NOISE[i % NOISE.length] : null, m: MEANING[i % MEANING.length], lens:0, node: i >= WORDS && i < WORDS + NODES, sig:false, lit:0, a:0});
 var nodes = P.filter(function(p){ return p.node; });
 var sigs = [];
@@ -186,8 +186,8 @@ function onField(){
   }
   var inField = field.getBoundingClientRect().bottom > innerHeight*.5;
   var c = inField ? SCENES[s] : (document.getElementById("talk").getBoundingClientRect().top < innerHeight*.5 ? {n:"05", name:"Let’s talk"} : document.getElementById("about").getBoundingClientRect().top < innerHeight*.5 ? {n:"04", name:"About"} : document.getElementById("loop").getBoundingClientRect().top < innerHeight*.5 ? {n:"03", name:"Method"} : {n:"03", name:"Services"});
-  cNum.textContent = c.n; cName.textContent = c.name;
-  cLetters.forEach(function(b, k){ var L = inField ? SCENES[s].L : 99; b.classList.toggle("on", L != null && (k === L || (s === 7 && inField))); });
+  pilIx.classList.toggle("on", inField && s >= 2 && s <= 6);
+  pilItems.forEach(function(li){ li.classList.toggle("on", +li.dataset.s === s); });
 }
 cv.addEventListener("pointermove", function(ev){ var b = cv.getBoundingClientRect(); ptr.x = ev.clientX - b.left; ptr.y = ev.clientY - b.top; ptr.on = true; });
 cv.addEventListener("pointerleave", function(){ ptr.on = false; });
@@ -234,7 +234,7 @@ var SV = [
 var track = $("track");
 SV.forEach(function(s, k){
   var p = document.createElement("article"); p.className = "panel svc-p"; p.id = "svc-"+s.id;
-  p.innerHTML = '<span class="num">0'+(k+1)+' / 05</span><div class="vis" aria-hidden="true">'+s.vis()+'</div><p class="name">'+s.name+'</p><h3>'+s.head+'</h3><button type="button" class="open-b js-cta" data-k="'+k+'">See how it works <span aria-hidden="true">→</span></button>';
+  p.innerHTML = '<span class="num">0'+(k+1)+' / 05</span><div class="vis" aria-hidden="true">'+s.vis()+'</div><p class="name">'+s.name+'</p><h3>'+s.head+'</h3><p class="prob">'+s.line+'</p><ul class="pgets">'+s.gets.slice(0,3).map(function(g){ return '<li>'+g+'</li>'; }).join('')+'</ul><div class="acts"><button type="button" class="open-b js-cta" data-k="'+k+'">How it works <span aria-hidden="true">→</span></button><a class="btn-line book-svc" href="#talk" data-svc="'+s.id+'">Book a call about this</a></div>';
   track.appendChild(p);
 });
 var reel = $("services");
@@ -257,7 +257,7 @@ function openSheet(el, k, x, y){
   el.querySelector(".sheet-x").focus({preventScroll:true});
 }
 function closeSheet(el){ el.classList.remove("open"); document.body.style.overflow = ""; setTimeout(function(){ el.hidden = true; }, calm ? 0 : 700); if(lastFocus) lastFocus.focus({preventScroll:true}); }
-track.addEventListener("click", function(ev){ var b = ev.target.closest(".open-b"); if(b) openSheet(sheet, +b.dataset.k, ev.clientX, ev.clientY); });
+track.addEventListener("click", function(ev){ var b = ev.target.closest(".open-b"); if(b) openSheet(sheet, +b.dataset.k, ev.clientX, ev.clientY); var bk = ev.target.closest(".book-svc"); if(bk){ var M = {strategy:"Brand Strategy", films:"Launch Films", ugc:"UGC Campaigns", social:"Social & Content Strategy", intelligence:"Brand Intelligence"}; sel.value = M[bk.dataset.svc]; fitSel(); } });
 $("shX").addEventListener("click", function(){ closeSheet(sheet); });
 $("shPrev").addEventListener("click", function(){ fill((cur+4)%5); });
 $("shNext").addEventListener("click", function(){ fill((cur+1)%5); });
