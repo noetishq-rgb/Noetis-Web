@@ -57,7 +57,7 @@ em{font-style:italic;color:var(--brick-tx)}
 .menu-foot{grid-column:1/3;align-self:end;display:flex;justify-content:space-between;margin:0;font-size:13px;color:var(--b45)}
 
 /* ---------- The field ---------- */
-.field{position:relative;height:880vh}
+.field{position:relative;height:780vh}
 .stage{position:sticky;top:0;height:100svh;overflow:hidden}
 #fieldCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
 .eye-c{position:absolute;left:var(--ex,50%);top:var(--ey,50%);width:var(--es,clamp(120px,15vw,210px));aspect-ratio:1;transform:translate(-50%,-50%) scale(.6);opacity:0;transition:opacity 1s var(--ease),transform 1.4s var(--ease),left 1.4s var(--ease),top 1.4s var(--ease),width 1.4s var(--ease);pointer-events:none;z-index:2}

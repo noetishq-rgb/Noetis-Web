@@ -14,12 +14,12 @@ function rnd(seed){ return function(){ seed = (seed*16807) % 2147483647; return 
    SCENES: the field is 880vh tall; each scene owns a slice of it.
    ====================================================================== */
 var SCENES = [
-  {n:"00", name:"Noise",        to:.10},
-  {n:"01", name:"Notice",       to:.22},
-  {n:"02", name:"Network",      to:.34, L:0},
-  {n:"02", name:"Engagement",   to:.46, L:2},
-  {n:"02", name:"Trust",        to:.58, L:3},
-  {n:"02", name:"Intelligence", to:.70, L:4},
+  {n:"00", name:"Noise",        to:0},     /* removed at Hq's request: the page opens on Notice */
+  {n:"01", name:"NOETIS",       to:.12},
+  {n:"02", name:"Network",      to:.26, L:0},
+  {n:"02", name:"Engagement",   to:.40, L:2},
+  {n:"02", name:"Trust",        to:.54, L:3},
+  {n:"02", name:"Intelligence", to:.68, L:4},
   {n:"02", name:"Storytelling", to:.86, L:5},
   {n:"02", name:"Philosophy",   to:1.01}
 ];
