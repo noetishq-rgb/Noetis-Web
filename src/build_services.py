@@ -251,8 +251,8 @@ SERVICES = [
     ),
 ]
 
-NAV = [("index.html#why", "Philosophy"), ("index.html#pillars", "Pillars"), ("services.html", "Services"),
-       ("index.html#method", "How we work"), ("index.html#explore", "Explorations"), ("index.html#beliefs", "About")]
+NAV = [("index.html#pillars", "Pillars"), ("services.html", "Services"),
+       ("index.html#method", "Approach"), ("index.html#about", "About")]
 
 
 def nav(cls=""):
@@ -442,7 +442,7 @@ PAGE = f'''<!DOCTYPE html>
     <div class="foot-mark"><img src="assets/noetis-wordmark-butter.png" alt="NOETIS" width="2400" height="349"></div>
     <div class="foot-grid">
       <p class="foot-line">Network of Engagement, Trust &amp; Intelligent Storytelling.</p>
-      <nav aria-label="Footer"><a href="index.html#why">Philosophy</a><a href="index.html#pillars">Pillars</a><a href="services.html">Services</a><a href="index.html#method">How we work</a><a href="index.html#explore">Explorations</a><a href="index.html#book">Contact</a></nav>
+      <nav aria-label="Footer"><a href="index.html#pillars">Pillars</a><a href="services.html">Services</a><a href="index.html#method">Approach</a><a href="index.html#about">About</a><a href="index.html#book">Contact</a></nav>
       <p><a href="mailto:hello@noetis.in">hello@noetis.in</a></p>
     </div>
     <div class="foot-base"><span>© 2026 NOETIS</span><span>Marketing intelligence for the human internet.</span><button type="button" class="link" id="motionBtn">Reduce motion</button></div>

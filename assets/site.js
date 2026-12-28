@@ -105,7 +105,7 @@ var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav a"));
 var secIO = new IntersectionObserver(function(en){
   en.forEach(function(x){ if(x.isIntersecting){ navLinks.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") === "#"+x.target.id); }); } });
 }, {rootMargin:"-45% 0px -50% 0px"});
-["why","name","pillars","services","method","explore","beliefs","book"].forEach(function(id){ if($(id)) secIO.observe($(id)); });
+["why","name","pillars","services","method","explore","beliefs","about","book"].forEach(function(id){ if($(id)) secIO.observe($(id)); });
 
 /* ======================================================================
    CURSOR (lens ring) and MAGNETIC BUTTONS, desktop only
@@ -150,7 +150,10 @@ document.querySelectorAll(".rise").forEach(function(el){ riseIO.observe(el); });
 /* Pages other than the homepage (services.html) share everything above:
    eyes, header, menu, cursor, magnetic buttons, rise-in. They get it here. */
 window.NOETIS = { $:$, makeEye:makeEye, openSlow:openSlow, tweenEye:tweenEye, blink:blink, kick:kick, calm:calm, fine:fine, clamp:clamp, lerp:lerp, ease:ease, esc:esc, riseIO:riseIO, store:store };
-if(body.dataset.page !== "home") return;
+if(body.dataset.page !== "home"){
+  addEventListener("scroll", onScrollHead, {passive:true}); onScrollHead();
+  return;
+}
 
 /* ======================================================================
    OPENING: the feed, one line, the eye. Once per visit; skippable.
