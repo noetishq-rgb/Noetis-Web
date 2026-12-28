@@ -27,5 +27,5 @@ head='''<title>NOETIS · A new place for people who pay attention</title>
 '''
 out=head+'<style>\n'+r('style.css')+'</style>\n'+r('body.html').replace('__LOGO__',logo).replace('__NOO__',noo)+'<script>\n'+r('app.js')+'</script>\n'
 k=out.index('<a class="skip-link"')
-open(os.path.join(D,'..','index.html'),'w').write('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'+out[:k]+'</head>\n<body>\n'+out[k:]+'</body>\n</html>\n')
+open(os.path.join(D,'..','prelaunch','index.html'),'w').write('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'+out[:k]+'</head>\n<body>\n'+out[k:]+'</body>\n</html>\n')
 print(len(out))
