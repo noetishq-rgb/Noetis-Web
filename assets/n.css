@@ -107,13 +107,24 @@ em{font-style:italic;color:var(--brick-tx)}
 .loop{overflow-x:clip;min-height:130svh;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:20px;align-items:center;padding:20vh var(--m)}
 .loop-c{grid-column:1/7;position:relative;width:min(44vw,600px);aspect-ratio:1;justify-self:center}
 .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.ring text{font:400 15px var(--caps);letter-spacing:.42em;text-transform:uppercase;fill:var(--b45)}
+.ring text{font:400 15px var(--caps);letter-spacing:.2em;text-transform:uppercase;fill:var(--b45)}
 .loop-eye{position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;transform:translate(-50%,-50%);color:var(--butter)}
 .loop-t{grid-column:8/13}
 .loop-t h2{margin-top:26px;font:500 clamp(44px,4.8vw,84px)/.95 var(--serif);letter-spacing:-.02em}
 .loop-steps{list-style:none;margin:44px 0 0;padding:0}
-.loop-steps li{padding:12px 0;border-top:1px solid var(--line);color:var(--b70);font-size:15px}
+.loop-steps li{padding:12px 0;font-size:14.5px;border-top:1px solid var(--line);color:var(--b70);font-size:15px}
 .loop-steps b{font:italic 500 22px var(--serif);color:var(--butter);margin-right:8px}
+
+/* ---------- Full form, about ---------- */
+.sc-full{margin:0;font:500 clamp(30px,4.4vw,78px)/1.04 var(--serif);letter-spacing:-.02em;max-width:18ch}
+.sc-full b{font-weight:500;color:var(--brick-tx)}
+.sc-full span{font-style:italic;color:var(--b45)}
+.sc-7{flex-direction:column;align-items:center;justify-content:flex-end}
+.about{padding:20vh var(--m)}
+.about h2{margin-top:26px;font:500 clamp(54px,8vw,150px)/.9 var(--serif);letter-spacing:-.03em;max-width:12ch}
+.about-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(50px,6vw,90px);border-top:1px solid var(--line)}
+.about-cols p{margin:0;padding-top:22px;font:500 clamp(20px,1.7vw,26px)/1.3 var(--serif);color:var(--b70)}
+@media (max-width:860px){.about-cols{grid-template-columns:1fr}}
 
 /* ---------- Talk ---------- */
 .talk{min-height:100svh;padding:22vh var(--m) 16vh}
@@ -134,7 +145,10 @@ em{font-style:italic;color:var(--brick-tx)}
 .letter select{appearance:none;-webkit-appearance:none;cursor:pointer}
 .letter select option{background:var(--ink);font:16px var(--sans)}
 .note{display:block;margin-top:44px;max-width:720px}
-.note input{width:100%;font:400 16px var(--sans);font-style:normal;padding:10px 0;border-bottom:1px solid var(--line)}
+.note textarea{width:100%;font:400 17px/1.5 var(--sans);color:var(--butter);background:none;border:0;border-bottom:1px solid var(--line);padding:10px 0;resize:vertical;outline:0}
+.note textarea::placeholder{color:var(--b45)}
+.note textarea:focus{border-color:var(--brick-tx)}
+.note textarea.bad{border-color:var(--brick-tx)}
 .send{display:flex;align-items:baseline;gap:28px;flex-wrap:wrap;margin-top:40px}
 .send-b,.pill{display:inline-flex;gap:10px;align-items:center;font:500 15px var(--sans);color:var(--ink);background:var(--butter);border:0;border-radius:99px;padding:16px 28px;cursor:pointer;text-decoration:none}
 .err{margin:0;font-size:14px;color:var(--brick-tx)}

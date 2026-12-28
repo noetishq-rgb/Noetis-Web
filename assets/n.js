@@ -21,7 +21,7 @@ var SCENES = [
   {n:"02", name:"Trust",        to:.58, L:3},
   {n:"02", name:"Intelligence", to:.70, L:4},
   {n:"02", name:"Storytelling", to:.86, L:5},
-  {n:"02", name:"Five ideas",   to:1.01}
+  {n:"02", name:"Philosophy",   to:1.01}
 ];
 var field = $("top"), cv = $("fieldCv"), ctx = cv.getContext("2d");
 var scenesEl = Array.prototype.slice.call(document.querySelectorAll(".sc"));
@@ -124,7 +124,7 @@ function draw(now){
     if(!calm && (!ripples.length || now - ripples[ripples.length-1].t > 2600)) ripples.push({x:cx, y:cy, t:now, auto:true});
   }
   ripples = ripples.filter(function(rp){ var k = (now - rp.t)/2600; return k < 1 && s === 3; });
-  var ringR = ripples.map(function(rp){ return {x:rp.x, y:rp.y, r:(now - rp.t)/2600*Math.max(W,H)*.75, k:(now - rp.t)/2600}; });
+  var ringR = ripples.map(function(rp){ var k = Math.max(0, (now - rp.t)/2600); return {x:rp.x, y:rp.y, r:k*Math.max(W,H)*.75, k:k}; });
   ringR.forEach(function(q){ ctx.strokeStyle = "rgba(207,92,71,"+((1-q.k)*.5).toFixed(3)+")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.stroke(); });
 
   /* points */
@@ -178,14 +178,14 @@ function onField(){
   if(s !== scene){
     scene = s; scenesEl.forEach(function(el){ el.classList.toggle("on", +el.dataset.s === s); });
     /* the eye: opens at Notice, sits above the wordmark, rests during the ideas, returns as the story's end */
-    eyeC.classList.toggle("on", s === 1 || s === 7); placeEye(s === 1); if(s === 1) setTimeout(function(){ if(scene === 1) placeEye(true); }, 1150);
+    eyeC.classList.toggle("on", s === 1 || s === 7); placeEye(s === 1); if(s === 7) eyeC.style.setProperty("--ey", small ? "34%" : "30%"); if(s === 1) setTimeout(function(){ if(scene === 1) placeEye(true); }, 1150);
     if(s === 1 && !eyeOpened){ eyeOpened = true; N.openSlow(bigEye, function(){ bigEye.blinks = true; }); }
     if(s === 6){ eyeOpened = false; bigEye.t = 0; }
     if(s === 7){ bigEye.t = 1; }
     if(s !== 6 && s !== 1 && s !== 7) eyeOpened = false;
   }
   var inField = field.getBoundingClientRect().bottom > innerHeight*.5;
-  var c = inField ? SCENES[s] : (document.getElementById("talk").getBoundingClientRect().top < innerHeight*.5 ? {n:"05", name:"Talk"} : document.getElementById("loop").getBoundingClientRect().top < innerHeight*.5 ? {n:"04", name:"Approach"} : {n:"03", name:"Services"});
+  var c = inField ? SCENES[s] : (document.getElementById("talk").getBoundingClientRect().top < innerHeight*.5 ? {n:"05", name:"Let’s talk"} : document.getElementById("about").getBoundingClientRect().top < innerHeight*.5 ? {n:"04", name:"About"} : document.getElementById("loop").getBoundingClientRect().top < innerHeight*.5 ? {n:"03", name:"Method"} : {n:"03", name:"Services"});
   cNum.textContent = c.n; cName.textContent = c.name;
   cLetters.forEach(function(b, k){ var L = inField ? SCENES[s].L : 99; b.classList.toggle("on", L != null && (k === L || (s === 7 && inField))); });
 }
@@ -295,11 +295,11 @@ try{ var want = new URLSearchParams(location.search).get("service"), MAP = {stra
 Array.prototype.forEach.call(form.querySelectorAll("p input"), function(i){ var base = +i.getAttribute("size"); i.addEventListener("input", function(){ i.size = Math.max(base, i.value.length + 1); }); });
 form.addEventListener("submit", function(ev){
   ev.preventDefault();
-  var f = { name:$("f-name"), company:$("f-company"), email:$("f-email") }, bad = [];
-  Object.keys(f).forEach(function(k){ var v = f[k].value.trim(), ok = k === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : v.length > 1; f[k].classList.toggle("bad", !ok); if(!ok) bad.push(f[k]); });
-  if(bad.length){ err.textContent = "Please fill in the underlined gaps."; bad[0].focus(); return; }
+  var f = { name:$("f-name"), company:$("f-company"), email:$("f-email"), notes:$("f-notes") }, bad = [];
+  Object.keys(f).forEach(function(k){ var v = f[k].value.trim(), ok = k === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : v.length > (k === "notes" ? 5 : 1); f[k].classList.toggle("bad", !ok); if(!ok) bad.push(f[k]); });
+  if(bad.length){ err.textContent = "Please fill in the highlighted gaps."; bad[0].focus(); return; }
   err.textContent = "";
-  var notes = $("f-notes").value.trim(), body = "Hello, I’m "+f.name.value.trim()+" from "+f.company.value.trim()+".\nWe need help with: "+sel.value+".\nReach me at "+f.email.value.trim()+"."+(notes ? "\n\n"+notes : "");
+  var notes = $("f-notes").value.trim(), site = $("f-site").value.trim(), body = "Hello, I’m "+f.name.value.trim()+" from "+f.company.value.trim()+".\nWe need help with: "+sel.value+".\nReach me at "+f.email.value.trim()+"."+(site ? "\nWebsite or profile: "+site : "")+"\n\n"+notes;
   location.href = "mailto:hello@noetis.in?subject="+encodeURIComponent("Discovery call: "+f.company.value.trim())+"&body="+encodeURIComponent(body);
   $("sent").hidden = false;
 });
