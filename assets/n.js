@@ -21,7 +21,7 @@ var SCENES = [
   {n:"02", name:"Trust",        to:.54, L:3},
   {n:"02", name:"Intelligence", to:.68, L:4},
   {n:"02", name:"Storytelling", to:.86, L:5},
-  {n:"02", name:"Philosophy",   to:1.01}
+  {n:"02", name:"Five ideas",   to:1.01}
 ];
 var field = $("top"), cv = $("fieldCv"), ctx = cv.getContext("2d");
 var scenesEl = Array.prototype.slice.call(document.querySelectorAll(".sc"));
