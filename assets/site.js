@@ -83,6 +83,76 @@ addEventListener("pointermove", function(ev){ ptr = {x:ev.clientX, y:ev.clientY}
 document.addEventListener("focusin", function(ev){ var c = ev.target.closest && ev.target.closest(".js-cta"); interest = c || null; kick(); });
 
 /* ======================================================================
+   HEADER, MENU, PROGRESS, ACTIVE NAV
+   ====================================================================== */
+var head = $("head"), lastY = scrollY, prog = $("progress"), menuOpen = false;
+function onScrollHead(){
+  var y = scrollY, h = root.scrollHeight - innerHeight;
+  head.classList.toggle("scrolled", y > 20);
+  head.classList.toggle("hide", !menuOpen && y > lastY + 4 && y > 400);
+  if(y < lastY - 4) head.classList.remove("hide");
+  lastY = y; prog.style.transform = "scaleX("+(h > 0 ? y/h : 0).toFixed(4)+")";
+}
+var menu = $("menu"), menuBtn = $("menuBtn");
+function setMenu(open){
+  menuOpen = open; menuBtn.setAttribute("aria-expanded", open); menu.hidden = !open;
+  body.style.overflow = open ? "hidden" : ""; if(open) menu.querySelector("a").focus();
+}
+menuBtn.addEventListener("click", function(){ setMenu(!menuOpen); });
+menu.addEventListener("click", function(ev){ if(ev.target.closest("a")) setMenu(false); });
+addEventListener("keydown", function(ev){ if(ev.key === "Escape" && menuOpen){ setMenu(false); menuBtn.focus(); } });
+var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav a"));
+var secIO = new IntersectionObserver(function(en){
+  en.forEach(function(x){ if(x.isIntersecting){ navLinks.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") === "#"+x.target.id); }); } });
+}, {rootMargin:"-45% 0px -50% 0px"});
+["why","name","pillars","services","method","explore","beliefs","book"].forEach(function(id){ if($(id)) secIO.observe($(id)); });
+
+/* ======================================================================
+   CURSOR (lens ring) and MAGNETIC BUTTONS, desktop only
+   ====================================================================== */
+if(fine && !calm){
+  var cur = $("cursor"), cx = innerWidth/2, cy = innerHeight/2, tx = cx, ty = cy;
+  root.classList.add("has-cursor");
+  addEventListener("pointermove", function(ev){
+    tx = ev.clientX; ty = ev.clientY;
+    var t = ev.target;
+    cur.classList.toggle("big", !!(t.closest && t.closest("a,button,.chip,canvas,.fs,input,select,textarea")));
+    cur.classList.toggle("dark", !!(t.closest && t.closest(".name,.beliefs,.foot,.cover")));
+  }, {passive:true});
+  document.addEventListener("pointerleave", function(){ cur.style.opacity = 0; });
+  document.addEventListener("pointerenter", function(){ cur.style.opacity = ""; });
+  (function loop(){ cx += (tx-cx)*.2; cy += (ty-cy)*.2; cur.style.transform = "translate("+cx.toFixed(1)+"px,"+cy.toFixed(1)+"px)"; requestAnimationFrame(loop); })();
+  document.querySelectorAll(".mag").forEach(function(b){
+    b.addEventListener("pointermove", function(ev){ var r = b.getBoundingClientRect(); b.style.transform = "translate("+((ev.clientX-r.left-r.width/2)*.22).toFixed(1)+"px,"+((ev.clientY-r.top-r.height/2)*.32).toFixed(1)+"px)"; });
+    b.addEventListener("pointerleave", function(){ b.style.transform = ""; });
+  });
+}
+
+/* ======================================================================
+   SCROLL-LIT TEXT and RISE-IN
+   ====================================================================== */
+var lits = Array.prototype.slice.call(document.querySelectorAll("[data-lit]")).map(function(el){
+  var words = [];
+  (function walk(node){
+    Array.prototype.slice.call(node.childNodes).forEach(function(n){
+      if(n.nodeType === 3){
+        var frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(function(p){ if(!p) return; if(/^\s+$/.test(p)){ frag.appendChild(document.createTextNode(p)); return; } var s = document.createElement("span"); s.className = "w"; s.textContent = p; frag.appendChild(s); words.push(s); });
+        node.replaceChild(frag, n);
+      } else walk(n);
+    });
+  })(el);
+  return {el:el, words:words};
+});
+var riseIO = new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add("in"); riseIO.unobserve(x.target); } }); }, {threshold:.2});
+document.querySelectorAll(".rise").forEach(function(el){ riseIO.observe(el); });
+
+/* Pages other than the homepage (services.html) share everything above:
+   eyes, header, menu, cursor, magnetic buttons, rise-in. They get it here. */
+window.NOETIS = { $:$, makeEye:makeEye, openSlow:openSlow, tweenEye:tweenEye, blink:blink, kick:kick, calm:calm, fine:fine, clamp:clamp, lerp:lerp, ease:ease, esc:esc, riseIO:riseIO, store:store };
+if(body.dataset.page !== "home") return;
+
+/* ======================================================================
    OPENING: the feed, one line, the eye. Once per visit; skippable.
    ====================================================================== */
 var FEED = ["Breaking:","50% off","3 new notifications","Trending","You won’t believe","Limited time","For you","Tap to see more","Sponsored","seen 3h ago","Swipe up","New drop","Link in bio","POV:","Don’t miss this","Wait for it","10 tips","Going viral"];
@@ -131,71 +201,6 @@ if(fine && !calm){
 var TICK = ["Network","Engagement","Trust","Intelligence","Storytelling","Pronounced notice"];
 var tk = TICK.map(function(t){ return "<span>"+t+"<i></i></span>"; }).join("");
 $("ticker").innerHTML = tk + tk + tk + tk;
-
-/* ======================================================================
-   HEADER, MENU, PROGRESS, ACTIVE NAV
-   ====================================================================== */
-var head = $("head"), lastY = scrollY, prog = $("progress"), menuOpen = false;
-function onScrollHead(){
-  var y = scrollY, h = root.scrollHeight - innerHeight;
-  head.classList.toggle("scrolled", y > 20);
-  head.classList.toggle("hide", !menuOpen && y > lastY + 4 && y > 400);
-  if(y < lastY - 4) head.classList.remove("hide");
-  lastY = y; prog.style.transform = "scaleX("+(h > 0 ? y/h : 0).toFixed(4)+")";
-}
-var menu = $("menu"), menuBtn = $("menuBtn");
-function setMenu(open){
-  menuOpen = open; menuBtn.setAttribute("aria-expanded", open); menu.hidden = !open;
-  body.style.overflow = open ? "hidden" : ""; if(open) menu.querySelector("a").focus();
-}
-menuBtn.addEventListener("click", function(){ setMenu(!menuOpen); });
-menu.addEventListener("click", function(ev){ if(ev.target.closest("a")) setMenu(false); });
-addEventListener("keydown", function(ev){ if(ev.key === "Escape" && menuOpen){ setMenu(false); menuBtn.focus(); } });
-var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav a"));
-var secIO = new IntersectionObserver(function(en){
-  en.forEach(function(x){ if(x.isIntersecting){ navLinks.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") === "#"+x.target.id); }); } });
-}, {rootMargin:"-45% 0px -50% 0px"});
-["why","name","pillars","services","method","explore","beliefs","book"].forEach(function(id){ secIO.observe($(id)); });
-
-/* ======================================================================
-   CURSOR (lens ring) and MAGNETIC BUTTONS, desktop only
-   ====================================================================== */
-if(fine && !calm){
-  var cur = $("cursor"), cx = innerWidth/2, cy = innerHeight/2, tx = cx, ty = cy;
-  root.classList.add("has-cursor");
-  addEventListener("pointermove", function(ev){
-    tx = ev.clientX; ty = ev.clientY;
-    var t = ev.target;
-    cur.classList.toggle("big", !!(t.closest && t.closest("a,button,.chip,canvas,.fs,input,select,textarea")));
-    cur.classList.toggle("dark", !!(t.closest && t.closest(".name,.beliefs,.foot,.cover")));
-  }, {passive:true});
-  document.addEventListener("pointerleave", function(){ cur.style.opacity = 0; });
-  document.addEventListener("pointerenter", function(){ cur.style.opacity = ""; });
-  (function loop(){ cx += (tx-cx)*.2; cy += (ty-cy)*.2; cur.style.transform = "translate("+cx.toFixed(1)+"px,"+cy.toFixed(1)+"px)"; requestAnimationFrame(loop); })();
-  document.querySelectorAll(".mag").forEach(function(b){
-    b.addEventListener("pointermove", function(ev){ var r = b.getBoundingClientRect(); b.style.transform = "translate("+((ev.clientX-r.left-r.width/2)*.22).toFixed(1)+"px,"+((ev.clientY-r.top-r.height/2)*.32).toFixed(1)+"px)"; });
-    b.addEventListener("pointerleave", function(){ b.style.transform = ""; });
-  });
-}
-
-/* ======================================================================
-   SCROLL-LIT TEXT and RISE-IN
-   ====================================================================== */
-var lits = Array.prototype.slice.call(document.querySelectorAll("[data-lit]")).map(function(el){
-  var words = [];
-  (function walk(node){
-    Array.prototype.slice.call(node.childNodes).forEach(function(n){
-      if(n.nodeType === 3){
-        var frag = document.createDocumentFragment();
-        n.textContent.split(/(\s+)/).forEach(function(p){ if(!p) return; if(/^\s+$/.test(p)){ frag.appendChild(document.createTextNode(p)); return; } var s = document.createElement("span"); s.className = "w"; s.textContent = p; frag.appendChild(s); words.push(s); });
-        node.replaceChild(frag, n);
-      } else walk(n);
-    });
-  })(el);
-  return {el:el, words:words};
-});
-var riseIO = new IntersectionObserver(function(en){ en.forEach(function(x){ if(x.isIntersecting){ x.target.classList.add("in"); riseIO.unobserve(x.target); } }); }, {threshold:.2});
-document.querySelectorAll(".rise").forEach(function(el){ riseIO.observe(el); });
 
 /* ======================================================================
    02 THE NAME: N-O-E-T-I-S unfolds into the full form as you scroll.
@@ -527,6 +532,9 @@ var ticking = false;
 addEventListener("scroll", function(){ if(!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; onScroll(); }); } }, {passive:true});
 addEventListener("resize", onScroll);
 sizeCanvas(); setPillar(0); onScroll();
+
+/* Arriving from a service page (index.html?service=films#book) picks that service. */
+try{ var fromSvc = new URLSearchParams(location.search).get("service"); SERVICES.forEach(function(x){ if(x.id === fromSvc) preselect(x.name); }); }catch(e){}
 
 /* motion toggle */
 var mb = $("motionBtn"); mb.textContent = calm ? "Turn motion on" : "Reduce motion";
