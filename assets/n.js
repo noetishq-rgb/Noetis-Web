@@ -199,7 +199,7 @@ var looping = false;
 function loop(){ if(looping) return; looping = true; requestAnimationFrame(function step(now){ if(!fieldVisible || document.hidden){ looping = false; return; } draw(now); requestAnimationFrame(step); }); }
 
 /* ======================================================================
-   SERVICES: five panels on a horizontal reel; each opens full screen.
+   SERVICES: a structured list with one sticky visual; full process opens in a sheet.
    ====================================================================== */
 var SV = [
   {id:"strategy", name:"Brand Strategy", head:"Give your brand a reason to be remembered.", line:"Know what you stand for, who it’s for, and why they should choose you.",
@@ -231,14 +231,25 @@ var SV = [
    vis:function(){ var c = ""; for(var k=0;k<15;k++) c += '<path class="mut" d="M20 '+(76+k*32)+' H580" opacity="'+(.25+(k%3)*.15)+'"/>';
      return '<svg viewBox="0 0 600 600">'+c+'<g transform="translate(300 300)"><circle r="150" fill="#050505"/><circle class="dr" r="150"/><path class="dr" d="M-110 0 Q0 -110 110 0 Q0 96 -110 0"/><circle class="fil" r="36"/><circle class="acc" r="8"/><path class="dr" d="M-150 0 H-210 M150 0 H210" opacity=".5"/></g><text x="300" y="490" text-anchor="middle">beyond what meets the eye</text></svg>'; }}
 ];
-var track = $("track");
+var track = $("track"), svcVis = $("svcVis");
 SV.forEach(function(s, k){
-  var p = document.createElement("article"); p.className = "panel svc-p"; p.id = "svc-"+s.id;
-  p.innerHTML = '<span class="num">0'+(k+1)+' / 05</span><div class="vis" aria-hidden="true">'+s.vis()+'</div><p class="name">'+s.name+'</p><h3>'+s.head+'</h3><p class="prob">'+s.line+'</p><ul class="pgets">'+s.gets.slice(0,3).map(function(g){ return '<li>'+g+'</li>'; }).join('')+'</ul><div class="acts"><button type="button" class="open-b js-cta" data-k="'+k+'">How it works <span aria-hidden="true">→</span></button><a class="btn-line book-svc" href="#talk" data-svc="'+s.id+'">Book a call about this</a></div>';
-  track.appendChild(p);
+  var li = document.createElement("li"); li.className = "svc-r" + (k === 0 ? " open" : ""); li.id = "svc-"+s.id;
+  li.innerHTML = '<button type="button" class="svc-h" aria-expanded="'+(k === 0)+'" aria-controls="svcd-'+s.id+'"><span class="svc-n">0'+(k+1)+'</span><span class="svc-name">'+s.name+'</span><span class="svc-head">'+s.head+'</span><span class="svc-pm" aria-hidden="true"></span></button>'
+    + '<div class="svc-d" id="svcd-'+s.id+'"><div class="svc-di"><p class="prob">'+s.line+'</p><div class="svc-cols"><div><p class="lbl">What you get</p><ul class="pgets">'+s.gets.map(function(g){ return '<li>'+g+'</li>'; }).join('')+'</ul></div><div><p class="lbl">How it works</p><ol class="psteps">'+s.steps.map(function(x){ return '<li><b>'+x[0]+'</b> '+x[1]+'</li>'; }).join('')+'</ol></div></div>'
+    + (s.note ? '<p class="svc-note">'+s.note+'</p>' : '')
+    + '<div class="acts"><a class="btn book-svc js-cta" href="#talk" data-svc="'+s.id+'">Book a call about this <span aria-hidden="true">→</span></a><button type="button" class="btn-line open-b" data-k="'+k+'">See the full process</button></div></div></div>';
+  track.appendChild(li);
+  var v = document.createElement("div"); v.className = "sv" + (k === 0 ? " on" : ""); v.innerHTML = s.vis() + '<p class="sv-cap">0'+(k+1)+' · '+s.name+'</p>'; svcVis.appendChild(v);
 });
-var reel = $("services");
-function onReel(){ if(small || calm){ track.style.transform = ""; return; } var p = progress(reel), max = track.scrollWidth - innerWidth; track.style.transform = "translate3d("+(-p*max).toFixed(1)+"px,0,0)"; }
+var svcRows = Array.prototype.slice.call(track.children), svcVs = Array.prototype.slice.call(svcVis.children);
+function showSvc(k){ svcVs.forEach(function(v, j){ v.classList.toggle("on", j === k); }); }
+svcRows.forEach(function(li, k){
+  var h = li.querySelector(".svc-h");
+  h.addEventListener("click", function(){ var was = li.classList.contains("open"); svcRows.forEach(function(o){ o.classList.remove("open"); o.querySelector(".svc-h").setAttribute("aria-expanded","false"); }); if(!was){ li.classList.add("open"); h.setAttribute("aria-expanded","true"); } showSvc(k); });
+  li.addEventListener("mouseenter", function(){ if(fine) showSvc(k); });
+});
+track.addEventListener("mouseleave", function(){ var o = svcRows.findIndex(function(li){ return li.classList.contains("open"); }); if(o >= 0) showSvc(o); });
+function onReel(){}
 
 /* ---------- Full-screen sheet ---------- */
 var sheet = $("sheet"), cur = 0, lastFocus = null;
