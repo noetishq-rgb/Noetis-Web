@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NOETIS · A creative and marketing studio</title>
-<meta name="claude:search" content="NOETIS studio homepage, editorial redesign: black and butter, large serif typography, a live cartoon eye on a butter plate, the five pillars spelled out by the letters of the name, a typographic services index, a four-step approach diagram and a sentence-style enquiry form.">
+<title>NOETIS · We notice what the internet scrolls past.</title>
+<meta name="claude:search" content="NOETIS studio homepage, immersive edition: a field of internet noise that the visitor's gaze turns into meaning, a live cartoon eye, the five pillars told as one particle sequence (network, ripple, grid, scan, a story line that draws the eye), a horizontal reel of five services that open full screen, a rotating loop around the eye, and a booking scene.">
 <meta name="description" content="NOETIS is a creative and marketing studio. Brand strategy, launch films, UGC campaigns, social and content, and brand intelligence.">
 <meta name="theme-color" content="#050505">
 <meta property="og:title" content="NOETIS · We notice what the internet scrolls past.">
@@ -16,145 +16,118 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/home.css">
+<link rel="stylesheet" href="assets/n.css">
 </head>
-<body data-page="studio">
+<body data-page="field">
 <a class="skip" href="#main">Skip to content</a>
 <div id="cursor" hidden></div>
 
+<!-- Four corners instead of a navigation bar -->
 <header class="head" id="head">
   <span class="progress" id="progress" aria-hidden="true"></span>
-  <a class="brand" href="#top" aria-label="NOETIS, back to top"><img src="assets/noetis-wordmark-butter.png" alt="NOETIS" width="2400" height="349"></a>
-  <nav class="nav" aria-label="Main">
-    <a href="#pillars">Pillars</a><a href="#services">Services</a><a href="#method">Approach</a><a href="#about">About</a>
-  </nav>
-  <a class="head-cta js-cta" href="#book">Book a call <span aria-hidden="true">→</span></a>
-  <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span></span><span></span><b class="sr">Menu</b></button>
+  <a class="c-tl" href="#top" aria-label="NOETIS, back to the start"><img src="assets/noetis-wordmark-butter.png" alt="NOETIS" width="2400" height="349"></a>
+  <button class="c-tr" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span class="c-tr-t">Index</span><span class="c-tr-i" aria-hidden="true"><i></i><i></i></span></button>
 </header>
+<nav class="nav sr" aria-label="Sections"><a href="#top">Start</a></nav>
+<div class="c-bl" id="chapter" aria-hidden="true"><span class="c-num" id="cNum">00</span><span class="c-name" id="cName">Noise</span><span class="c-letters" id="cLetters"><b>N</b><b class="o">O</b><b>E</b><b>T</b><b>I</b><b>S</b></span></div>
+<a class="c-br js-cta" href="#talk">Book a call <span aria-hidden="true">→</span></a>
 
 <div class="menu" id="menu" hidden>
-  <nav aria-label="Mobile"><a href="#pillars">Pillars</a><a href="#services">Services</a><a href="#method">Approach</a><a href="#about">About</a><a href="#book">Book a call</a></nav>
-  <p><a href="mailto:hello@noetis.in">hello@noetis.in</a></p>
+  <div class="menu-eye eye" id="menuEye" aria-hidden="true"></div>
+  <nav aria-label="Index">
+    <a href="#top"><span>00</span>Noise</a>
+    <a href="#notice"><span>01</span>Notice</a>
+    <a href="#ideas"><span>02</span>Five ideas</a>
+    <a href="#services"><span>03</span>What we do</a>
+    <a href="#loop"><span>04</span>How we work</a>
+    <a href="#talk"><span>05</span>Talk to us</a>
+  </nav>
+  <p class="menu-foot"><a href="mailto:hello@noetis.in">hello@noetis.in</a><a href="services.html">All services in detail</a></p>
 </div>
 
 <main id="main">
 
-<!-- 00 Opening -->
-<section class="open" id="top" aria-labelledby="h0">
-  <p class="folio folio-l">Creative &amp; marketing studio</p>
-  <p class="folio folio-r">Strategy · Film · Content</p>
-  <h1 id="h0" class="open-h">
-    <span class="ln"><span>We notice</span></span>
-    <span class="ln ln-2"><span>what the internet</span></span>
-    <span class="ln ln-3"><span><em>scrolls past.</em></span></span>
-  </h1>
-  <figure class="plate" aria-hidden="true">
-    <div class="plate-in"><div class="eye" id="heroEye"></div></div>
-    <figcaption><span>Fig. 1</span>Pay attention.</figcaption>
-  </figure>
-  <div class="open-foot">
-    <p>Brand strategy, launch films and content for brands that want to be remembered.</p>
-    <a href="#why" class="scroll-cue">Scroll</a>
+<!-- 00 to 02: one continuous field. Noise, the eye, then five ideas. -->
+<section class="field" id="top" aria-label="NOETIS">
+  <div class="stage">
+    <canvas id="fieldCv" aria-hidden="true"></canvas>
+    <div class="eye-c"><div class="eye" id="bigEye"></div></div>
+
+    <div class="sc sc-0" data-s="0">
+      <p class="sc-big">You’ve seen a thousand things today.</p>
+      <p class="sc-sub">Move your eye across the noise.</p>
+    </div>
+    <div class="sc sc-1" data-s="1" id="notice">
+      <h1 class="mark" id="mark"><img src="assets/noetis-wordmark-no-o-butter.png" alt="NOETIS" width="2400" height="349"></h1>
+      <p class="sc-big">We notice what the internet <em>scrolls past.</em></p>
+      <p class="sc-sub">A creative and marketing studio. Brand strategy, launch films, campaigns and content for brands that want to be remembered.</p>
+    </div>
+    <div class="sc sc-p" data-s="2" id="ideas"><span class="sc-l">N</span><h2 class="sc-w">Network</h2><p class="sc-sub">Brands grow through people, not past them.</p><p class="sc-hint">Move: you are part of it.</p></div>
+    <div class="sc sc-p" data-s="3"><span class="sc-l">E</span><h2 class="sc-w">Engagement</h2><p class="sc-sub">Attention is rented. Engagement is earned.</p><p class="sc-hint">Click anywhere.</p></div>
+    <div class="sc sc-p" data-s="4"><span class="sc-l">T</span><h2 class="sc-w">Trust</h2><p class="sc-sub">Consistency turns attention into belief.</p><p class="sc-hint">Disturb it. It finds its way back.</p></div>
+    <div class="sc sc-p" data-s="5"><span class="sc-l">I</span><h2 class="sc-w">Intelligence</h2><p class="sc-sub">The signal, found in the noise.</p></div>
+    <div class="sc sc-p" data-s="6"><span class="sc-l">S</span><h2 class="sc-w">Storytelling</h2><p class="sc-sub">Connect the signals, and you have a story worth remembering.</p></div>
+    <div class="sc sc-7" data-s="7"><p class="sc-big">Five ideas. <em>One way of seeing.</em></p></div>
   </div>
 </section>
 
-<!-- 01 Philosophy -->
-<section class="phil" id="why" aria-labelledby="h1">
-  <p class="folio"><b>01</b>Philosophy</p>
-  <h2 id="h1" class="phil-h rise">Content got cheap.<br><em>Attention didn’t.</em></h2>
-  <p class="phil-p rise">Anyone can make more now. We help brands know what’s worth making, and why anyone should care.</p>
+<!-- 03 Services: a reel of five, each opens full screen -->
+<section class="reel" id="services" aria-labelledby="svcH">
+  <div class="reel-stage">
+    <div class="reel-track" id="track">
+      <div class="panel p-intro">
+        <p class="kick">03 · What we do</p>
+        <h2 id="svcH">Five ways <em>in.</em></h2>
+        <p class="p-note">Each one starts with a problem you already recognise.</p>
+      </div>
+    </div>
+  </div>
 </section>
 
-<!-- 02 Pillars: the name spells the method -->
-<section class="pil" id="pillars" aria-labelledby="h2">
-  <div class="pil-stage">
-    <p class="folio"><b>02</b>Five pillars, one name</p>
-    <div class="letters" aria-hidden="true">
-      <span data-p="0">N</span><span class="o"><i class="eye" id="oEye"></i></span><span data-p="1">E</span><span data-p="2">T</span><span data-p="3">I</span><span data-p="4">S</span>
-    </div>
-    <div class="pil-body">
-      <p class="pil-count"><b id="pilN">1</b> / 5</p>
-      <h2 id="h2" class="pil-name"><em id="pilName">Network</em></h2>
-      <p class="pil-line" id="pilLine">Brands grow through people, not past them.</p>
-      <svg class="pil-mark" id="pilMark" viewBox="0 0 120 120" aria-hidden="true"></svg>
-    </div>
-    <ol class="sr">
-      <li>Network: brands grow through people, not past them.</li>
-      <li>Engagement: attention is rented, engagement is earned.</li>
-      <li>Trust: consistency turns attention into belief.</li>
-      <li>Intelligence: know what is worth making before you make it.</li>
-      <li>Storytelling: people forget features and remember stories.</li>
+<!-- 04 How we work: the loop, around the eye -->
+<section class="loop" id="loop" aria-labelledby="loopH">
+  <div class="loop-c">
+    <svg class="ring" id="ring" viewBox="0 0 600 600" aria-hidden="true">
+      <defs><path id="circ" d="M300 300 m-250 0 a250 250 0 1 1 500 0 a250 250 0 1 1 -500 0"/></defs>
+      <text><textPath href="#circ">Discover · Define · Distribute · Learn · Discover · Define · Distribute · Learn ·</textPath></text>
+    </svg>
+    <div class="loop-eye eye" id="loopEye"></div>
+  </div>
+  <div class="loop-t">
+    <p class="kick">04 · How we work</p>
+    <h2 id="loopH">One loop. <em>Every turn sharper.</em></h2>
+    <ol class="loop-steps">
+      <li><b>Discover</b> what’s true.</li><li><b>Define</b> what to say.</li><li><b>Distribute</b> where it lands.</li><li><b>Learn</b> what changed.</li>
     </ol>
   </div>
 </section>
 
-<!-- 03 Services: a typographic index -->
-<section class="svc" id="services" aria-labelledby="h3">
-  <div class="svc-top">
-    <p class="folio"><b>03</b>Services</p>
-    <a class="more" href="services.html">Every service in detail <span aria-hidden="true">→</span></a>
+<!-- 05 Talk -->
+<section class="talk" id="talk" aria-labelledby="talkH">
+  <p class="kick">05 · Talk to us</p>
+  <h2 id="talkH">Have something people <em>should notice?</em></h2>
+  <div class="ways">
+    <button type="button" class="way js-cta" id="bookBtn"><span class="way-n">A</span><span class="way-t">Book a 30-minute discovery call</span><span class="way-d">Pick a time that suits you.</span></button>
+    <a class="way" href="#write"><span class="way-n">B</span><span class="way-t">Write to us</span><span class="way-d">Four blanks. Thirty seconds.</span></a>
+    <a class="way" href="mailto:hello@noetis.in"><span class="way-n">C</span><span class="way-t">hello@noetis.in</span><span class="way-d">Or just email.</span></a>
   </div>
-  <h2 id="h3" class="sr">Services</h2>
-  <ol class="index" id="index">
-    <li><a href="services.html#strategy" data-m="strategy"><span class="ix-n">01</span><span class="ix-t">Brand Strategy</span><span class="ix-d">Build a brand people recognise and remember.</span></a></li>
-    <li><a href="services.html#films" data-m="films"><span class="ix-n">02</span><span class="ix-t">Launch Films</span><span class="ix-d">Give your next launch a story worth watching.</span></a></li>
-    <li><a href="services.html#ugc" data-m="ugc"><span class="ix-n">03</span><span class="ix-t">UGC Campaigns</span><span class="ix-d">Put your brand in the conversations that matter.</span></a></li>
-    <li><a href="services.html#social" data-m="social"><span class="ix-n">04</span><span class="ix-t">Social &amp; Content</span><span class="ix-d">Create a digital presence with a point of view.</span></a></li>
-    <li><a href="services.html#intelligence" data-m="intelligence"><span class="ix-n">05</span><span class="ix-t">Brand Intelligence</span><span class="ix-d">Know what’s worth making before you make it.</span></a></li>
-  </ol>
-  <div class="peek" id="peek" aria-hidden="true"></div>
-</section>
 
-<!-- 04 Approach: one loop -->
-<section class="appr" id="method" aria-labelledby="h4">
-  <p class="folio"><b>04</b>Approach</p>
-  <h2 id="h4" class="sr">Our approach</h2>
-  <div class="loop" id="loop">
-    <div class="loop-track" aria-hidden="true"><i id="loopFill"></i><b id="loopDot"></b><span>↺ and again</span></div>
-    <ol class="loop-words">
-      <li><b>Discover</b><span>What’s true.</span></li>
-      <li><b>Define</b><span>What to say.</span></li>
-      <li><b>Distribute</b><span>Where it lands.</span></li>
-      <li><b>Learn</b><span>What changed.</span></li>
-    </ol>
-  </div>
-  <p class="appr-p rise">Every project runs on one loop. Each turn makes the next one sharper.</p>
-</section>
-
-<!-- 05 About -->
-<section class="about" id="about" aria-labelledby="h5">
-  <p class="folio"><b>05</b>About</p>
-  <div class="about-grid">
-    <h2 id="h5" class="about-h rise">A little artificial.<br><em>A lot human.</em></h2>
-    <div class="about-r rise">
-      <p>NOETIS is a creative and marketing studio. We use AI boldly, and never hand it our judgement.</p>
-      <ul class="beliefs">
-        <li>Humans before metrics</li><li>Story before content</li><li>Technology as companion</li><li>Attention isn’t the goal</li><li>Real beats perfect</li>
-      </ul>
-    </div>
-  </div>
-</section>
-
-<!-- 06 Contact -->
-<section class="book" id="book" aria-labelledby="h6">
-  <p class="folio"><b>06</b>Book a discovery call</p>
-  <h2 id="h6" class="sr">Book a discovery call</h2>
-  <form class="letter" id="form" novalidate>
+  <form class="letter" id="write" novalidate>
     <p>Hello, I’m <label><span class="sr">Your name</span><input id="f-name" name="name" autocomplete="name" placeholder="your name" required size="9"></label>
       from <label><span class="sr">Company or brand</span><input id="f-company" name="company" autocomplete="organization" placeholder="company" required size="8"></label>.
       We need help with
-      <label class="sel"><span class="sr">Service</span><select id="f-svc" name="service">
+      <label><span class="sr">Service</span><select id="f-svc" name="service">
         <option value="Brand Strategy">brand strategy</option>
         <option value="Launch Films">a launch film</option>
         <option value="UGC Campaigns">a UGC campaign</option>
-        <option value="Social & Content">social and content</option>
+        <option value="Social & Content Strategy">social and content</option>
         <option value="Brand Intelligence">brand intelligence</option>
         <option value="Not sure yet">something we’re still figuring out</option>
       </select></label>.
       Reach me at <label><span class="sr">Work email</span><input id="f-email" name="email" type="email" autocomplete="email" placeholder="email" required size="12"></label>.</p>
     <label class="note"><span class="sr">Anything else</span><input id="f-notes" name="notes" placeholder="Anything else? A launch date, a link, a rough budget. (optional)"></label>
     <div class="send">
-      <button type="submit" class="send-b js-cta">Send enquiry <span aria-hidden="true">→</span></button>
+      <button type="submit" class="send-b js-cta">Send <span aria-hidden="true">→</span></button>
       <p class="err" id="err" role="alert"></p>
       <p class="sent" id="sent" hidden>Your email app should open with this ready to send. If it doesn’t, write to <a href="mailto:hello@noetis.in">hello@noetis.in</a>.</p>
     </div>
@@ -165,14 +138,43 @@
 <footer class="foot">
   <div class="foot-row">
     <a href="mailto:hello@noetis.in">hello@noetis.in</a>
-    <span>Network of Engagement, Trust &amp; Intelligent Storytelling</span>
-    <span>© 2026</span>
+    <a href="services.html">Services in detail</a>
+    <span>© 2026 NOETIS</span>
     <button type="button" class="link" id="motionBtn">Reduce motion</button>
   </div>
   <div class="foot-mark" aria-hidden="true"><img src="assets/noetis-wordmark-butter.png" alt="" width="2400" height="349"></div>
 </footer>
 
+<!-- A service, full screen -->
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shT" hidden>
+  <div class="sheet-in">
+    <button type="button" class="sheet-x" id="shX">Close <span aria-hidden="true">×</span></button>
+    <p class="kick" id="shK"></p>
+    <h2 class="sheet-t" id="shT"></h2>
+    <p class="sheet-l" id="shL"></p>
+    <ol class="steps" id="shSteps"></ol>
+    <div class="sheet-low">
+      <div><p class="kick">You receive</p><ul class="gets" id="shGets"></ul></div>
+      <div class="sheet-act">
+        <a class="pill js-cta" id="shBook" href="#talk">Book a call about this <span aria-hidden="true">→</span></a>
+        <a class="sheet-more" id="shMore" href="services.html">Full detail</a>
+        <div class="sheet-nav"><button type="button" id="shPrev" aria-label="Previous service">←</button><button type="button" id="shNext" aria-label="Next service">→</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Booking -->
+<div class="sheet book-sheet" id="bookSheet" role="dialog" aria-modal="true" aria-labelledby="bkT" hidden>
+  <div class="sheet-in">
+    <button type="button" class="sheet-x" id="bkX">Close <span aria-hidden="true">×</span></button>
+    <p class="kick">Discovery call · 30 minutes</p>
+    <h2 class="sheet-t" id="bkT">Pick a time.</h2>
+    <div class="book-frame" id="bookFrame"></div>
+  </div>
+</div>
+
 <script src="assets/site.js"></script>
-<script src="assets/home.js"></script>
+<script src="assets/n.js"></script>
 </body>
 </html>

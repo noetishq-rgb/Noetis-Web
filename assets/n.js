@@ -1,0 +1,315 @@
+/* NOETIS, immersive edition.
+   One field of light carries the whole opening: the internet's noise, the eye
+   that notices, and the five ideas (network, ripple, grid, scan, story line)
+   as states of the same points. Shared eyes and menu come from site.js. */
+(function(){
+"use strict";
+var N = window.NOETIS; if(!N) return;
+var $ = N.$, calm = N.calm, clamp = N.clamp, lerp = N.lerp;
+var fine = N.fine, small = matchMedia("(max-width:860px)").matches;
+function smooth(t){ t = clamp(t,0,1); return t*t*(3-2*t); }
+function rnd(seed){ return function(){ seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; }; }
+
+/* ======================================================================
+   SCENES: the field is 880vh tall; each scene owns a slice of it.
+   ====================================================================== */
+var SCENES = [
+  {n:"00", name:"Noise",        to:.10},
+  {n:"01", name:"Notice",       to:.22},
+  {n:"02", name:"Network",      to:.34, L:0},
+  {n:"02", name:"Engagement",   to:.46, L:2},
+  {n:"02", name:"Trust",        to:.58, L:3},
+  {n:"02", name:"Intelligence", to:.70, L:4},
+  {n:"02", name:"Storytelling", to:.86, L:5},
+  {n:"02", name:"Five ideas",   to:1.01}
+];
+var field = $("top"), cv = $("fieldCv"), ctx = cv.getContext("2d");
+var scenesEl = Array.prototype.slice.call(document.querySelectorAll(".sc"));
+var eyeC = document.querySelector(".eye-c"), bigEye = N.makeEye($("bigEye"), {stroke:5.6});
+var cNum = $("cNum"), cName = $("cName"), cLetters = Array.prototype.slice.call(document.querySelectorAll("#cLetters b"));
+var W = 0, H = 0, dpr = 1, scene = -1, local = 0, ptr = {x:-999, y:-999, on:false}, ripples = [], eyeOpened = false;
+
+/* ---------- Points ---------- */
+var NOISE = ["Sponsored","For you","Swipe up","50% off","Trending","Link in bio","Limited time","Going viral","New drop","POV:","Don’t miss this","Tap to see more","Wait for it","10 tips","Breaking:","seen 3h ago","3 new notifications","You won’t believe"];
+var MEANING = ["a reason","a person","a story","a feeling","a memory","meaning","trust","someone","why","care","listen","remember","human","notice"];
+var r = rnd(11), P = [], COUNT = small ? 240 : 520, NODES = small ? 42 : 72, WORDS = small ? 34 : 90;
+for(var i=0;i<COUNT;i++) P.push({x:0, y:0, vx:0, vy:0, rx:r(), ry:r(), ph:r()*6.28, sp:.3+r()*.7, s:.6+r()*1.5, w: i < WORDS ? NOISE[i % NOISE.length] : null, m: MEANING[i % MEANING.length], lens:0, node: i >= WORDS && i < WORDS + NODES, sig:false, lit:0, a:0});
+var nodes = P.filter(function(p){ return p.node; });
+var sigs = [];
+
+/* Layout targets for each scene, recomputed on resize. */
+var storyPts = [], storyLen = 0;
+function layout(){
+  var b = cv.getBoundingClientRect(); W = b.width; H = b.height; dpr = Math.min(small ? 1.5 : 1.75, devicePixelRatio || 1);
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  var R0 = Math.min(W,H)*.42, cx = W/2, cy = H/2;
+  /* network: jittered grid of nodes; trust: exact grid */
+  var cols = small ? 6 : 12, rows = Math.ceil(nodes.length/cols), gw = W*(small ? .78 : .72), gh = H*(small ? .5 : .56), gx = (W-gw)/2, gy = H*(small ? .2 : .14);
+  var rj = rnd(5);
+  nodes.forEach(function(p, k){
+    var c = k % cols, rr = Math.floor(k/cols);
+    p.gx = gx + (cols > 1 ? c/(cols-1) : .5)*gw; p.gy = gy + (rows > 1 ? rr/(rows-1) : .5)*gh;
+    p.nx = p.gx + (rj()-.5)*gw/cols*1.6; p.ny = p.gy + (rj()-.5)*gh/rows*1.7;
+  });
+  /* signals: the nodes nearest to a few chosen spots. The first three, left of
+     centre, are the ones the story line threads before it becomes the eye. */
+  nodes.forEach(function(p){ p.sig = false; });
+  sigs = [[.14,.30],[.27,.62],[.38,.26],[.62,.30],[.74,.62],[.86,.34],[.56,.70]].map(function(q){
+    var best = null, bd = 1e9; nodes.forEach(function(p){ if(p.sig) return; var d = Math.hypot(p.gx - q[0]*W, p.gy - q[1]*H); if(d < bd){ bd = d; best = p; } });
+    best.sig = true; return best; });
+  P.forEach(function(p){
+    p.ox = p.rx*W; p.oy = p.ry*H;                                   /* noise */
+    var dx = p.ox-cx, dy = p.oy-cy, d = Math.hypot(dx,dy) || 1;        /* notice: the eye clears a space */
+    var k = d < R0 ? (R0 + (R0-d)*.6)/d : 1; p.cx2 = cx + dx*k; p.cy2 = cy + dy*k;
+    if(!p.x){ p.x = p.ox; p.y = p.oy; }
+  });
+  /* storytelling: one line through the signals that ends as the eye */
+  var S = eyeC.offsetWidth || Math.min(W,H)*.25, ex = cx, ey = cy, x0 = ex - S*.35, x1 = ex + S*.35;
+  var path = [[W*.02, H*.5]].concat(sigs.slice(0,3).map(function(p){ return [p.gx, p.gy]; })).concat([[x0 - S*.4, ey + S*.1], [x0, ey]]);
+  var pts = [];
+  for(var s=0;s<path.length-1;s++){
+    var a = path[Math.max(0,s-1)], b0 = path[s], c0 = path[s+1], d0 = path[Math.min(path.length-1,s+2)];
+    for(var t=0;t<1;t+=.04){ var t2=t*t, t3=t2*t;
+      pts.push([.5*((2*b0[0])+(-a[0]+c0[0])*t+(2*a[0]-5*b0[0]+4*c0[0]-d0[0])*t2+(-a[0]+3*b0[0]-3*c0[0]+d0[0])*t3), .5*((2*b0[1])+(-a[1]+c0[1])*t+(2*a[1]-5*b0[1]+4*c0[1]-d0[1])*t2+(-a[1]+3*b0[1]-3*c0[1]+d0[1])*t3)]); }
+  }
+  /* the almond, same proportions as the eye: top lid then bottom lid */
+  for(var u=0;u<=1;u+=.02){ var q=1-u; pts.push([q*q*x0 + 2*q*u*ex + u*u*x1, q*q*ey + 2*q*u*(ey - S*.35) + u*u*ey]); }
+  for(var v=0;v<=1;v+=.02){ var q2=1-v; pts.push([q2*q2*x1 + 2*q2*v*ex + v*v*x0, q2*q2*ey + 2*q2*v*(ey + S*.33) + v*v*ey]); }
+  storyPts = pts; storyLen = 0; var acc = [0];
+  for(var j=1;j<pts.length;j++){ storyLen += Math.hypot(pts[j][0]-pts[j-1][0], pts[j][1]-pts[j-1][1]); acc.push(storyLen); }
+  storyPts.acc = acc;
+}
+
+/* ---------- Drawing ---------- */
+var t0 = performance.now();
+function draw(now){
+  var t = (now - t0)/1000, cx = W/2, cy = H/2;
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+  var s = scene, L = local, follow = calm ? 1 : .07;
+  var scanX = s === 5 ? ((t*.22) % 1.3 - .15)*W : -999;
+
+  /* targets */
+  P.forEach(function(p){
+    var tx, ty, ta;
+    if(s <= 0){ tx = p.ox + (calm ? 0 : Math.sin(t*p.sp + p.ph)*14); ty = calm ? p.oy : ((p.oy - t*10*p.sp) % (H+40) + H + 40) % (H+40) - 20; if(Math.abs(ty - p.y) > H*.5) p.y = ty; ta = p.w ? .5 : .32; }
+    else if(s === 1){ tx = p.cx2 + (calm ? 0 : Math.sin(t*p.sp + p.ph)*6); ty = p.cy2 + (calm ? 0 : Math.cos(t*p.sp + p.ph)*6); ta = p.w ? .16 : .2; }
+    else if(p.node){
+      if(s <= 3){ tx = p.nx; ty = p.ny; } else { tx = p.gx; ty = p.gy; }
+      ta = s >= 6 ? (p.sig ? 1 : .12) : (s === 5 ? (p.sig ? .9 : .4) : .9);
+    } else { tx = p.ox; ty = p.oy; ta = s >= 6 ? 0 : .07; }
+    /* pointer: the gaze pushes noise aside; in trust it disturbs the grid */
+    if(ptr.on && !calm && (s <= 1 || s === 4 || (s === 2 && p.node))){
+      var dx = p.x - ptr.x, dy = p.y - ptr.y, d = Math.hypot(dx,dy);
+      var rad = s === 4 ? 120 : 130;
+      if(d < rad && d > .1){ var f = (rad - d)/rad; tx += dx/d*f*(s === 4 ? 70 : 46); ty += dy/d*f*(s === 4 ? 70 : 46); }
+      p.lens = lerp(p.lens, s <= 1 && p.w && d < 110 ? 1 : 0, .12);
+    } else p.lens = lerp(p.lens, 0, .1);
+    p.x = lerp(p.x, tx, s <= 0 && !calm ? .2 : follow); p.y = lerp(p.y, ty, s <= 0 && !calm ? .2 : follow); p.a = lerp(p.a, ta, calm ? 1 : .06);
+    if(s === 5 && Math.abs(p.x - scanX) < 26 && p.sig) p.lit = 1;
+    p.lit *= s === 5 ? .995 : (s >= 6 ? 1 : .9);
+  });
+
+  /* network lines, and the pointer joins the network */
+  if(s >= 2 && s <= 5){
+    var lim = s >= 4 ? Math.min(W,H)*.09 : Math.min(W,H)*.13;
+    ctx.lineWidth = 1;
+    for(var a=0;a<nodes.length;a++){ var A = nodes[a];
+      for(var b=a+1;b<nodes.length;b++){ var B = nodes[b], dd = Math.hypot(A.x-B.x, A.y-B.y);
+        if(dd < lim){ var al = (1 - dd/lim)*(s === 5 ? .14 : .42)*Math.min(A.a,B.a); ctx.strokeStyle = "rgba(246,231,193,"+al.toFixed(3)+")"; ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(B.x,B.y); ctx.stroke(); } } }
+    if(s === 2 && ptr.on){ nodes.forEach(function(A){ var dd = Math.hypot(A.x-ptr.x, A.y-ptr.y); if(dd < lim*1.4){ ctx.strokeStyle = "rgba(207,92,71,"+((1-dd/(lim*1.4))*.8).toFixed(3)+")"; ctx.beginPath(); ctx.moveTo(A.x,A.y); ctx.lineTo(ptr.x,ptr.y); ctx.stroke(); } }); ctx.fillStyle = "#cf5c47"; ctx.beginPath(); ctx.arc(ptr.x, ptr.y, 4, 0, 7); ctx.fill(); }
+  }
+
+  /* engagement: ripples from the centre and from every click */
+  if(s === 3){
+    if(!calm && (!ripples.length || now - ripples[ripples.length-1].t > 2600)) ripples.push({x:cx, y:cy, t:now, auto:true});
+  }
+  ripples = ripples.filter(function(rp){ var k = (now - rp.t)/2600; return k < 1 && s === 3; });
+  var ringR = ripples.map(function(rp){ return {x:rp.x, y:rp.y, r:(now - rp.t)/2600*Math.max(W,H)*.75, k:(now - rp.t)/2600}; });
+  ringR.forEach(function(q){ ctx.strokeStyle = "rgba(207,92,71,"+((1-q.k)*.5).toFixed(3)+")"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 7); ctx.stroke(); });
+
+  /* points */
+  P.forEach(function(p){
+    if(p.a < .01) return;
+    var boost = 0;
+    ringR.forEach(function(q){ var dd = Math.abs(Math.hypot(p.x-q.x, p.y-q.y) - q.r); if(dd < 30) boost = Math.max(boost, (1 - dd/30)*(1-q.k)); });
+    if(p.w && s <= 1){
+      var lens = p.lens;
+      ctx.font = lens > .5 ? "italic 500 "+(17+lens*5).toFixed(1)+"px Cormorant Garamond, serif" : "500 11px JetBrains Mono, monospace";
+      ctx.fillStyle = lens > .5 ? "rgba(246,231,193,"+(.6+lens*.4).toFixed(3)+")" : "rgba(246,231,193,"+(p.a*(1-lens)).toFixed(3)+")";
+      ctx.fillText(lens > .5 ? p.m : p.w, p.x, p.y);
+      return;
+    }
+    var red = p.sig && (s >= 6 || p.lit > .05);
+    var size = p.node && s >= 2 ? 2.2 + boost*3.5 + (red ? 1.8 : 0) : p.s;
+    ctx.fillStyle = red ? "rgba(207,92,71,"+Math.max(p.a, p.lit).toFixed(3)+")" : "rgba(246,231,193,"+Math.min(1, p.a + boost*.6).toFixed(3)+")";
+    if(s === 4 && p.node){ ctx.fillRect(p.x-size, p.y-size, size*2, size*2); }
+    else { ctx.beginPath(); ctx.arc(p.x, p.y, size, 0, 7); ctx.fill(); }
+  });
+
+  /* intelligence: the scan */
+  if(s === 5 && !calm){ var g = ctx.createLinearGradient(scanX-60,0,scanX,0); g.addColorStop(0,"rgba(246,231,193,0)"); g.addColorStop(1,"rgba(246,231,193,.12)"); ctx.fillStyle = g; ctx.fillRect(scanX-60,0,60,H); ctx.fillStyle = "rgba(246,231,193,.5)"; ctx.fillRect(scanX,0,1,H); }
+  if(s === 5 && calm) sigs.forEach(function(p){ p.lit = 1; });
+
+  /* storytelling: the line through the signals becomes the eye */
+  if(s === 6 && storyPts.length){
+    var want = smooth(L*1.25)*storyLen, acc = storyPts.acc;
+    ctx.strokeStyle = "#F6E7C1"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.beginPath(); ctx.moveTo(storyPts[0][0], storyPts[0][1]);
+    for(var j=1;j<storyPts.length && acc[j] <= want;j++) ctx.lineTo(storyPts[j][0], storyPts[j][1]);
+    ctx.stroke();
+    var tip = storyPts[Math.min(j, storyPts.length-1)]; ctx.fillStyle = "#cf5c47"; ctx.beginPath(); ctx.arc(tip[0], tip[1], 3.5, 0, 7); ctx.fill();
+    var done = want >= storyLen*.995;
+    eyeC.classList.toggle("on", done);
+    if(done && !eyeOpened){ eyeOpened = true; bigEye.t = .02; N.openSlow(bigEye, function(){ bigEye.blinks = true; }); }
+  }
+}
+
+/* ---------- The eye flies into the O of the wordmark at Notice ---------- */
+var markImg = document.querySelector("#mark img");
+function placeEye(inO){
+  if(!inO){ eyeC.style.removeProperty("--ex"); eyeC.style.removeProperty("--ey"); eyeC.style.removeProperty("--es"); return; }
+  var m = markImg.getBoundingClientRect(), st = cv.getBoundingClientRect(), w = m.width*.142;
+  eyeC.style.setProperty("--ex", (m.left - st.left + m.width*(.2115 + .071))+"px"); eyeC.style.setProperty("--ey", (m.top - st.top + m.height/2)+"px"); eyeC.style.setProperty("--es", w+"px");
+}
+/* ---------- Scene switching ---------- */
+function progress(el){ var b = el.getBoundingClientRect(), h = el.offsetHeight - innerHeight; return h > 0 ? clamp(-b.top/h, 0, 1) : 0; }
+function onField(){
+  var p = progress(field), s = 0; while(s < SCENES.length-1 && p >= SCENES[s].to) s++;
+  var from = s ? SCENES[s-1].to : 0; local = clamp((p - from)/(SCENES[s].to - from), 0, 1);
+  if(s !== scene){
+    scene = s; scenesEl.forEach(function(el){ el.classList.toggle("on", +el.dataset.s === s); });
+    /* the eye: opens at Notice, sits above the wordmark, rests during the ideas, returns as the story's end */
+    eyeC.classList.toggle("on", s === 1 || s === 7); placeEye(s === 1); if(s === 1) setTimeout(function(){ if(scene === 1) placeEye(true); }, 1150);
+    if(s === 1 && !eyeOpened){ eyeOpened = true; N.openSlow(bigEye, function(){ bigEye.blinks = true; }); }
+    if(s === 6){ eyeOpened = false; bigEye.t = 0; }
+    if(s === 7){ bigEye.t = 1; }
+    if(s !== 6 && s !== 1 && s !== 7) eyeOpened = false;
+  }
+  var inField = field.getBoundingClientRect().bottom > innerHeight*.5;
+  var c = inField ? SCENES[s] : (document.getElementById("talk").getBoundingClientRect().top < innerHeight*.5 ? {n:"05", name:"Talk"} : document.getElementById("loop").getBoundingClientRect().top < innerHeight*.5 ? {n:"04", name:"Approach"} : {n:"03", name:"Services"});
+  cNum.textContent = c.n; cName.textContent = c.name;
+  cLetters.forEach(function(b, k){ var L = inField ? SCENES[s].L : 99; b.classList.toggle("on", L != null && (k === L || (s === 7 && inField))); });
+}
+cv.addEventListener("pointermove", function(ev){ var b = cv.getBoundingClientRect(); ptr.x = ev.clientX - b.left; ptr.y = ev.clientY - b.top; ptr.on = true; });
+cv.addEventListener("pointerleave", function(){ ptr.on = false; });
+cv.addEventListener("pointerdown", function(ev){ var b = cv.getBoundingClientRect(); if(scene === 3) ripples.push({x:ev.clientX - b.left, y:ev.clientY - b.top, t:performance.now()}); });
+
+var fieldVisible = true;
+new IntersectionObserver(function(en){ fieldVisible = en[0].isIntersecting; if(fieldVisible) loop(); }).observe(field);
+var looping = false;
+function loop(){ if(looping) return; looping = true; requestAnimationFrame(function step(now){ if(!fieldVisible || document.hidden){ looping = false; return; } draw(now); requestAnimationFrame(step); }); }
+
+/* ======================================================================
+   SERVICES: five panels on a horizontal reel; each opens full screen.
+   ====================================================================== */
+var SV = [
+  {id:"strategy", name:"Brand Strategy", head:"Give your brand a reason to be remembered.", line:"Know what you stand for, who it’s for, and why they should choose you.",
+   steps:[["Understand","Your business, goals and limits."],["Investigate","Category, competitors, audience."],["Position","The place only you can own."],["Express","Narrative, voice, messaging."]],
+   gets:["Positioning and brand narrative","Audience and competitor landscape","Tone of voice and messaging framework","Identity direction"],
+   vis:function(){ var c = ""; var rr = rnd(2); for(var k=0;k<34;k++) c += '<circle class="fil" cx="'+(150+rr()*150).toFixed(0)+'" cy="'+(250+rr()*170).toFixed(0)+'" r="'+(3+rr()*4).toFixed(1)+'" opacity=".55"/>';
+     return '<svg viewBox="0 0 600 600">'+c+'<circle class="dr" cx="450" cy="160" r="46"/><circle class="acc" cx="450" cy="160" r="10"/><path class="mut" d="M300 30 V570 M30 300 H570"/><text x="450" y="236" text-anchor="middle">you</text><text x="225" y="450" text-anchor="middle">everyone else</text></svg>'; }},
+  {id:"films", name:"Launch Films", head:"Make your entrance impossible to ignore.", line:"One idea, one film, and a plan for where it lands.",
+   steps:[["Find the difference","The reason anyone should care."],["Build the idea","One concept for the whole launch."],["Write and board","Script and every shot, agreed."],["Shoot and release","Film, cut-downs, release plan."]],
+   gets:["Launch concept and script","Storyboard and creative direction","Hero launch film","Platform cut-downs and release plan"],
+   vis:function(){ return '<svg viewBox="0 0 600 600"><rect class="dr" x="20" y="200" width="560" height="234"/><path class="mut" d="M20 160 H580 M20 474 H580"/><g transform="translate(300 317)"><circle class="dr" r="58"/><path class="dr" d="M-40 0 Q0 -40 40 0 Q0 34 -40 0"/><circle class="fil" r="12"/></g><circle class="acc" cx="44" cy="180" r="5"/><text x="58" y="184">REC</text><text x="580" y="184" text-anchor="end">00:00:24:11</text><path class="dr" d="M20 500 H580" opacity=".3"/><path d="M20 500 H246" stroke="#cf5c47" stroke-width="1.6"/></svg>'; }},
+  {id:"ugc", name:"UGC Campaigns", head:"Turn people into part of your brand story.", line:"Campaigns told by creators and customers your audience already trusts.",
+   steps:[["Map trust","Who your audience listens to."],["Shape the idea","Something people want to join."],["Brief creators","Fixed message, their own voice."],["Launch and learn","One campaign, read closely."]],
+   gets:["Campaign concept and strategy","Creator shortlist with reasoning","Briefs, coordination and production","Publishing plan and campaign review"],
+   vis:function(){ var c = "", rr = rnd(9); for(var k=0;k<48;k++){ var a = rr()*6.28, d = 140 + rr()*150; c += '<circle class="'+(k%7 === 0 ? 'acc' : 'fil')+'" cx="'+(300+Math.cos(a)*d).toFixed(0)+'" cy="'+(300+Math.sin(a)*d).toFixed(0)+'" r="'+(k%7 === 0 ? 6 : 3.5)+'" opacity="'+(k%7 === 0 ? 1 : .5)+'"/>'; }
+     return '<svg viewBox="0 0 600 600"><circle class="mut" cx="300" cy="300" r="110"/><circle class="mut" cx="300" cy="300" r="200" opacity=".6"/><circle class="mut" cx="300" cy="300" r="280" opacity=".35"/>'+c+'<circle class="dr" cx="300" cy="300" r="20"/><circle class="acc" cx="300" cy="300" r="6"/></svg>'; }},
+  {id:"social", name:"Social & Content Strategy", head:"Build a presence people recognise.", line:"A content system with a point of view, not a stream of posts.",
+   steps:[["Audit","What works, what doesn’t."],["Choose pillars","The few things you’ll own."],["Design formats","Recognisable before the logo."],["Run and review","A calendar, refined monthly."]],
+   gets:["Social audit","Content pillars and channel roles","Formats, voice and creative direction","Monthly calendars and reviews"],
+   vis:function(){ /* a feed grid in which the eye appears: recognition */
+     var c = "", n = 11, cell = 560/n;
+     for(var y=0;y<n;y++) for(var x=0;x<n;x++){ var px = 20 + x*cell + cell/2, py = 20 + y*cell + cell/2, dx = (px-300)/170, dy = (py-300)/(y < 5.5 ? 110 : 100), inside = Math.abs(dy) < 1 - dx*dx*.95 && Math.abs(dx) < 1, ring = Math.abs(Math.hypot(px-300,py-300) - 250) < cell*.55, iris = Math.hypot(px-300,py-300) < 52;
+       c += '<rect x="'+(px-cell*.36).toFixed(1)+'" y="'+(py-cell*.36).toFixed(1)+'" width="'+(cell*.72).toFixed(1)+'" height="'+(cell*.72).toFixed(1)+'" class="'+(iris ? 'acc' : (inside || ring) ? 'fil' : 'mut')+'"'+(iris || inside || ring ? '' : ' opacity=".6"')+'/>'; }
+     return '<svg viewBox="0 0 600 600">'+c+'</svg>'; }},
+  {id:"intelligence", name:"Brand Intelligence", head:"Understand your brand beyond what meets the eye.", line:"Research, structured into one source of truth your whole team can use.",
+   steps:[["Collect","Everything people already say."],["Read five lenses","Category, people, competition, presence, the internet."],["Connect","Gaps, tensions, white space."],["Structure","One brand knowledge base."]],
+   gets:["Five-lens brand investigation","Insight map: gaps and white space","Structured brand knowledge base","Guides for using it with AI assistants"],
+   note:"Research-led by our team today. A software layer is in development and not offered yet.",
+   vis:function(){ var c = ""; for(var k=0;k<15;k++) c += '<path class="mut" d="M20 '+(76+k*32)+' H580" opacity="'+(.25+(k%3)*.15)+'"/>';
+     return '<svg viewBox="0 0 600 600">'+c+'<g transform="translate(300 300)"><circle r="150" fill="#050505"/><circle class="dr" r="150"/><path class="dr" d="M-110 0 Q0 -110 110 0 Q0 96 -110 0"/><circle class="fil" r="36"/><circle class="acc" r="8"/><path class="dr" d="M-150 0 H-210 M150 0 H210" opacity=".5"/></g><text x="300" y="490" text-anchor="middle">beyond what meets the eye</text></svg>'; }}
+];
+var track = $("track");
+SV.forEach(function(s, k){
+  var p = document.createElement("article"); p.className = "panel svc-p"; p.id = "svc-"+s.id;
+  p.innerHTML = '<span class="num">0'+(k+1)+' / 05</span><div class="vis" aria-hidden="true">'+s.vis()+'</div><p class="name">'+s.name+'</p><h3>'+s.head+'</h3><button type="button" class="open-b js-cta" data-k="'+k+'">See how it works <span aria-hidden="true">→</span></button>';
+  track.appendChild(p);
+});
+var reel = $("services");
+function onReel(){ if(small || calm){ track.style.transform = ""; return; } var p = progress(reel), max = track.scrollWidth - innerWidth; track.style.transform = "translate3d("+(-p*max).toFixed(1)+"px,0,0)"; }
+
+/* ---------- Full-screen sheet ---------- */
+var sheet = $("sheet"), cur = 0, lastFocus = null;
+function fill(k){
+  var s = SV[k]; cur = k;
+  $("shK").textContent = "0"+(k+1)+" · "+s.name; $("shT").textContent = s.head; $("shL").textContent = s.line + (s.note ? " " + s.note : "");
+  $("shSteps").innerHTML = s.steps.map(function(x, j){ return '<li style="transition-delay:'+(.35+j*.12)+'s"><b>'+N.esc(x[0])+'</b><span>'+N.esc(x[1])+'</span></li>'; }).join("");
+  $("shGets").innerHTML = s.gets.map(function(g){ return "<li>"+N.esc(g)+"</li>"; }).join("");
+  $("shBook").href = "#talk"; $("shBook").dataset.svc = s.id; $("shMore").href = "services.html#"+s.id;
+}
+function openSheet(el, k, x, y){
+  lastFocus = document.activeElement; fill(k);
+  el.style.setProperty("--cx", (x != null ? x : innerWidth/2)+"px"); el.style.setProperty("--cy", (y != null ? y : innerHeight/2)+"px");
+  el.hidden = false; document.body.style.overflow = "hidden";
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ el.classList.add("open"); }); });
+  el.querySelector(".sheet-x").focus({preventScroll:true});
+}
+function closeSheet(el){ el.classList.remove("open"); document.body.style.overflow = ""; setTimeout(function(){ el.hidden = true; }, calm ? 0 : 700); if(lastFocus) lastFocus.focus({preventScroll:true}); }
+track.addEventListener("click", function(ev){ var b = ev.target.closest(".open-b"); if(b) openSheet(sheet, +b.dataset.k, ev.clientX, ev.clientY); });
+$("shX").addEventListener("click", function(){ closeSheet(sheet); });
+$("shPrev").addEventListener("click", function(){ fill((cur+4)%5); });
+$("shNext").addEventListener("click", function(){ fill((cur+1)%5); });
+$("shBook").addEventListener("click", function(){ var M = {strategy:"Brand Strategy", films:"Launch Films", ugc:"UGC Campaigns", social:"Social & Content Strategy", intelligence:"Brand Intelligence"}; $("f-svc").value = M[this.dataset.svc]; fitSel(); closeSheet(sheet); });
+addEventListener("keydown", function(ev){ if(ev.key !== "Escape") return; if(!sheet.hidden) closeSheet(sheet); if(!bookSheet.hidden) closeSheet(bookSheet); });
+
+/* ---------- Booking ---------- */
+/* Set this to the studio's scheduler link (Cal.com or Calendly) to embed it.
+   Until then the button says so honestly and offers the enquiry instead. */
+var BOOKING_URL = "";
+var bookSheet = $("bookSheet");
+$("bookBtn").addEventListener("click", function(ev){
+  var f = $("bookFrame");
+  if(BOOKING_URL){ if(!f.firstChild) f.innerHTML = '<iframe title="Book a discovery call" src="'+BOOKING_URL+'" loading="lazy"></iframe>'; }
+  else f.innerHTML = '<p>Online booking is being set up. For now, send the short enquiry below or email <a href="mailto:hello@noetis.in">hello@noetis.in</a>, and we’ll reply with times within one working day.</p><p><a class="pill" href="#write" id="bkWrite">Write to us <span aria-hidden="true">→</span></a></p>';
+  openSheet(bookSheet, cur, ev.clientX, ev.clientY);
+  var w = $("bkWrite"); if(w) w.addEventListener("click", function(){ closeSheet(bookSheet); });
+});
+$("bkX").addEventListener("click", function(){ closeSheet(bookSheet); });
+
+/* ---------- Loop ring ---------- */
+var ring = $("ring"), loopSec = $("loop"), loopEye = N.makeEye($("loopEye"), {stroke:5, open:true}); loopEye.blinks = true;
+function onLoop(){ var b = loopSec.getBoundingClientRect(), p = clamp(1 - (b.top + b.height)/(innerHeight + b.height), 0, 1); ring.style.transform = "rotate("+(p*220).toFixed(1)+"deg)"; }
+
+/* ---------- Index menu: clip reveal ---------- */
+var menu = $("menu"), menuEye = N.makeEye($("menuEye"), {stroke:4.6, open:true}); menuEye.blinks = true;
+new MutationObserver(function(){ if(!menu.hidden) requestAnimationFrame(function(){ menu.classList.add("open"); }); else menu.classList.remove("open"); }).observe(menu, {attributes:true, attributeFilter:["hidden"]});
+
+/* ---------- Enquiry ---------- */
+var form = $("write"), err = $("err"), sel = $("f-svc");
+var meas = document.createElement("span"); meas.style.cssText = "position:fixed;left:0;top:0;visibility:hidden;white-space:pre;font-style:italic;pointer-events:none"; document.body.appendChild(meas);
+function fitSel(){ meas.style.font = getComputedStyle(sel).font; meas.textContent = sel.options[sel.selectedIndex].text; sel.style.width = Math.min(form.clientWidth, meas.offsetWidth + 12)+"px"; meas.textContent = ""; }
+sel.addEventListener("change", fitSel); if(document.fonts) document.fonts.ready.then(fitSel); fitSel();
+try{ var want = new URLSearchParams(location.search).get("service"), MAP = {strategy:"Brand Strategy", films:"Launch Films", ugc:"UGC Campaigns", social:"Social & Content Strategy", intelligence:"Brand Intelligence"}; if(MAP[want]){ sel.value = MAP[want]; fitSel(); } }catch(e){}
+Array.prototype.forEach.call(form.querySelectorAll("p input"), function(i){ var base = +i.getAttribute("size"); i.addEventListener("input", function(){ i.size = Math.max(base, i.value.length + 1); }); });
+form.addEventListener("submit", function(ev){
+  ev.preventDefault();
+  var f = { name:$("f-name"), company:$("f-company"), email:$("f-email") }, bad = [];
+  Object.keys(f).forEach(function(k){ var v = f[k].value.trim(), ok = k === "email" ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) : v.length > 1; f[k].classList.toggle("bad", !ok); if(!ok) bad.push(f[k]); });
+  if(bad.length){ err.textContent = "Please fill in the underlined gaps."; bad[0].focus(); return; }
+  err.textContent = "";
+  var notes = $("f-notes").value.trim(), body = "Hello, I’m "+f.name.value.trim()+" from "+f.company.value.trim()+".\nWe need help with: "+sel.value+".\nReach me at "+f.email.value.trim()+"."+(notes ? "\n\n"+notes : "");
+  location.href = "mailto:hello@noetis.in?subject="+encodeURIComponent("Discovery call: "+f.company.value.trim())+"&body="+encodeURIComponent(body);
+  $("sent").hidden = false;
+});
+
+/* ---------- Scroll, resize, motion ---------- */
+var ticking = false;
+function onScroll(){ onField(); onReel(); onLoop(); }
+addEventListener("scroll", function(){ if(!ticking){ ticking = true; requestAnimationFrame(function(){ ticking = false; onScroll(); }); } }, {passive:true});
+addEventListener("resize", function(){ small = matchMedia("(max-width:860px)").matches; layout(); scene = -1; onScroll(); if(calm) draw(performance.now()); });
+layout(); onScroll(); loop();
+var mb = $("motionBtn"); mb.textContent = calm ? "Turn motion on" : "Reduce motion";
+mb.addEventListener("click", function(){ N.store.set("noetis-calm", calm ? "0" : "1"); location.reload(); });
+})();
