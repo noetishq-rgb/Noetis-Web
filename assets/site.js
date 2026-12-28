@@ -155,7 +155,7 @@ var navLinks = Array.prototype.slice.call(document.querySelectorAll(".nav a"));
 var secIO = new IntersectionObserver(function(en){
   en.forEach(function(x){ if(x.isIntersecting){ navLinks.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href") === "#"+x.target.id); }); } });
 }, {rootMargin:"-45% 0px -50% 0px"});
-["name","services","method","work","beliefs","book"].forEach(function(id){ secIO.observe($(id)); });
+["why","name","pillars","services","method","explore","beliefs","book"].forEach(function(id){ secIO.observe($(id)); });
 
 /* ======================================================================
    CURSOR (lens ring) and MAGNETIC BUTTONS, desktop only
@@ -383,25 +383,58 @@ new IntersectionObserver(function(en){ loopVis = en[0].isIntersecting; }, {thres
 setInterval(function(){ if(loopVis && !loopUser && !calm && !document.hidden) setLoop((loopIdx+1)%4); }, 4200);
 
 /* ======================================================================
-   06 WORK: editorial cases. Only real facts; the rest wait for you.
+   06 CREATIVE EXPLORATIONS: speculative briefs we set ourselves, read
+   through the five pillars. Clearly labelled; no clients, no results.
    ====================================================================== */
-var CASES = [
-  {k:"Our own launch", t:"NOETIS: a studio that <em>opened its eyes</em> before saying a word", light:true,
-   rows:[["Industry","Creative and marketing studio"],["The challenge","Build curiosity for a new studio without saying what it is."],["The thinking","Make noticing the experience itself: an eye, a feed of noise, a game of hidden letters."],["Deliverables","Pre-launch website, The Noticing Experiment, First List sign-up, launch film"]]},
-  {k:"Case study", t:"Your project, <em>told properly</em>", feed:true,
-   rows:[["Industry","To be added"],["The challenge","To be added"],["Execution","To be added"],["Results","Verified results only"]], pend:true},
-  {k:"Case study", t:"Next: a launch film, <em>frame by frame</em>", feed:true,
-   rows:[["Industry","To be added"],["The challenge","To be added"],["Execution","To be added"],["Results","Verified results only"]], pend:true}
+var CONCEPTS = [
+  {k:"Launch film", brief:"A first-time investing app launching to people who have never invested.", t:"Your first step is <em>braver than it looks.</em>",
+   lens:{
+    I:["The signal","Our hypothesis: first-time investors aren’t missing information. They’re missing permission. The barrier is feeling foolish, not lack of knowledge."],
+    N:["Who it travels through","Young earners, the parents they still ask about money, and the finance creators they already trust."],
+    E:["The idea","A film about the smallest, most nervous first step, celebrated like a milestone. People share it to the family group with “this is you”."],
+    T:["What stays consistent","One honest tone across film, app and creators: no jargon, no promised returns, no pressure."],
+    S:["The story","60 seconds. A family dinner, the question nobody asks out loud, a quiet first tap, and a parent who finally asks how it works."]},
+   measure:"Shares to private chats, saves, and first sign-ups from the film’s link."},
+  {k:"UGC campaign", brief:"A homegrown snack brand entering an aisle where every pack shouts.", t:"Nobody shares a snack. <em>They share a 4 pm.</em>",
+   lens:{
+    I:["The signal","Our hypothesis: snack moments are rituals, not purchases. The afternoon slump is a shared feeling the category ignores."],
+    N:["Who it travels through","Office teams, students in exam season and everyday creators who already post their desk life."],
+    E:["The idea","The 4 pm Club: people post their slump ritual, the brand only ever shows up in the background."],
+    T:["What stays consistent","Same time, same format, every week, so the brand becomes the thing people expect at 4 pm."],
+    S:["The story","A series, not an ad. Real desks, real slumps, one small moment of relief, collected into a monthly film."]},
+   measure:"Volume of people joining in, the language in comments, and repeat mentions over months."},
+  {k:"Founder-led content", brief:"A B2B software founder whose product is good and whose name nobody knows.", t:"Buyers trust the founder <em>before the product.</em>",
+   lens:{
+    I:["The signal","Our hypothesis: in a crowded category, the deciding factor is whether buyers believe the people behind it understand their problem."],
+    N:["Who it travels through","The founder’s peers, operators in the target industry, and the newsletters and communities they read."],
+    E:["The idea","Building in the open: one honest weekly note on a decision the founder made, and why."],
+    T:["What stays consistent","One voice, one weekly rhythm, one visual system across LinkedIn, the site and email."],
+    S:["The story","Short founder films cut from real working sessions, so the brand story is told through actual decisions."]},
+   measure:"Inbound conversations that mention the series, and who is following, not just how many."}
 ];
+var ORDER = ["I","N","E","T","S"], NAMES = {N:"Network",E:"Engagement",T:"Trust",I:"Intelligence",S:"Storytelling"};
 var track = $("workTrack");
-track.innerHTML = CASES.map(function(c,i){
-  var feed = c.feed ? '<div class="feedc">'+FEED.slice(i*3,i*3+9).map(function(w,j){ return '<span style="left:'+((j*29)%86+4)+'%;top:'+((j*41)%70+10)+'%">'+esc(w)+'</span>'; }).join("")+'</div>' : "";
-  return '<article class="case"><div class="cover'+(c.light?" light":"")+'">'+feed+'<span class="cv-k">'+esc(c.k)+'</span><div class="eye case-eye"></div><div class="cv-t">'+c.t+'</div></div>'+
-    '<div class="case-b">'+c.rows.map(function(r){ return '<div><h4>'+esc(r[0])+'</h4><p'+(c.pend && r[0] !== "Results" ? ' class="pend"' : '')+'>'+esc(r[1])+'</p></div>'; }).join("")+'</div></article>';
+track.innerHTML = CONCEPTS.map(function(c,i){
+  return '<article class="concept" data-c="'+i+'">'+
+    '<div class="cover"><div class="feedc">'+FEED.slice(i*4,i*4+8).map(function(w,j){ return '<span style="left:'+((j*29)%86+4)+'%;top:'+((j*41)%70+10)+'%">'+esc(w)+'</span>'; }).join("")+'</div>'+
+    '<span class="cv-k">Speculative · '+esc(c.k)+'</span><div class="eye case-eye"></div><div class="cv-t">'+c.t+'</div></div>'+
+    '<p class="brief"><b>The brief we set ourselves:</b> '+esc(c.brief)+'</p>'+
+    '<div class="lens-tabs" role="tablist">'+ORDER.map(function(L,j){ return '<button type="button" role="tab" aria-selected="'+(j===0)+'" data-l="'+L+'"><b>'+L+'</b><span>'+NAMES[L]+'</span></button>'; }).join("")+'</div>'+
+    '<div class="lens-body" aria-live="polite"></div>'+
+    '<p class="measure"><b>What we would measure:</b> '+esc(c.measure)+'</p></article>';
 }).join("");
-Array.prototype.forEach.call(track.querySelectorAll(".case-eye"), function(h,i){ var e = makeEye(h,{stroke:5.5, open:i===0}); e.blinks = true;
+function showLens(card, L){
+  var c = CONCEPTS[+card.dataset.c], x = c.lens[L];
+  Array.prototype.forEach.call(card.querySelectorAll(".lens-tabs button"), function(b){ b.setAttribute("aria-selected", b.dataset.l === L); });
+  card.querySelector(".lens-body").innerHTML = '<div class="fade"><h4>'+esc(x[0])+'</h4><p>'+esc(x[1])+'</p></div>';
+}
+Array.prototype.forEach.call(track.querySelectorAll(".concept"), function(card){
+  showLens(card, "I");
+  card.querySelector(".lens-tabs").addEventListener("click", function(ev){ var b = ev.target.closest("button"); if(b) showLens(card, b.dataset.l); });
+});
+Array.prototype.forEach.call(track.querySelectorAll(".case-eye"), function(h){ var e = makeEye(h,{stroke:5.5}); e.blinks = true;
   new IntersectionObserver(function(en,o){ if(en[0].isIntersecting){ openSlow(e); o.disconnect(); } }, {threshold:.6}).observe(h); });
-function caseStep(d){ var c = track.querySelector(".case"); track.scrollBy({left:d*(c.offsetWidth+24), behavior: calm ? "auto" : "smooth"}); }
+function caseStep(d){ var c = track.querySelector(".concept"); track.scrollBy({left:d*(c.offsetWidth+24), behavior: calm ? "auto" : "smooth"}); }
 $("workPrev").addEventListener("click", function(){ caseStep(-1); });
 $("workNext").addEventListener("click", function(){ caseStep(1); });
 track.addEventListener("keydown", function(ev){ if(ev.key === "ArrowRight"){ ev.preventDefault(); caseStep(1); } if(ev.key === "ArrowLeft"){ ev.preventDefault(); caseStep(-1); } });
