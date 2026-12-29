@@ -4,7 +4,7 @@
    Empty = buttons keep their current behaviour (the contact section). */
 (function(){
 "use strict";
-var BOOKING_URL = "";
+var BOOKING_URL = "https://cal.com/noetis-hq-t1iaka/discovery-call";
 
 window.NOETIS_BOOKING_URL = BOOKING_URL;
 if(!/^https:\/\/(app\.)?cal\.com\//.test(BOOKING_URL)) return;
