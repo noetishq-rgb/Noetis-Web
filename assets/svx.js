@@ -212,11 +212,17 @@ function open(k, x, y){
   si = k; lastFocus = document.activeElement;
   root.style.setProperty("--cx", (x != null ? x : innerWidth/2)+"px"); root.style.setProperty("--cy", (y != null ? y : innerHeight/2)+"px");
   root.hidden = false; document.body.style.overflow = "hidden"; render();
+  if(!pushed){ try{ history.pushState({svx:1}, ""); pushed = true; }catch(e){} }
   requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add("open"); size(); run(); }); });
   $("svxClose").focus({preventScroll:true});
 }
-function close(){ root.classList.remove("open"); document.body.style.overflow = ""; setTimeout(function(){ root.hidden = true; }, calm ? 0 : 650); if(lastFocus) lastFocus.focus({preventScroll:true}); }
-function book(){ var sel = $("f-svc"); if(sel){ sel.value = S[si].sel; sel.dispatchEvent(new Event("change")); } close(); setTimeout(function(){ var t = $("talk"); if(t) scrollTo({top: t.getBoundingClientRect().top + scrollY - 70, behavior: calm ? "auto" : "smooth"}); }, 120); }
+var pushed = false;
+function close(fromHistory){
+  if(root.hidden) return;
+  if(pushed && fromHistory !== true){ pushed = false; history.back(); return; } /* popstate closes it */
+  pushed = false;
+  root.classList.remove("open"); document.body.style.overflow = ""; setTimeout(function(){ root.hidden = true; }, calm ? 0 : 650); if(lastFocus) lastFocus.focus({preventScroll:true}); }
+function book(){ var sel = $("f-svc"); if(sel){ sel.value = S[si].sel; sel.dispatchEvent(new Event("change")); } close(); setTimeout(function(){ var t = $("talk"); if(t) scrollTo({top: t.getBoundingClientRect().top + scrollY - 70, behavior: calm ? "auto" : "smooth"}); }, 350); }
 root.addEventListener("click", function(e){
   var b;
   if((b = e.target.closest("[data-s]"))){ si = +b.dataset.s; render(); return; }
@@ -225,6 +231,8 @@ root.addEventListener("click", function(e){
   if(e.target.closest("[data-how]")){ scroller.scrollTo({top: sec.offsetTop, behavior: calm ? "auto" : "smooth"}); }
 });
 $("svxClose").addEventListener("click", close);
+$("svxBack").addEventListener("click", close);
+addEventListener("popstate", function(){ if(!root.hidden){ pushed = false; close(true); } });
 document.addEventListener("keydown", function(e){
   if(root.hidden) return;
   if(e.key === "Escape") close();
