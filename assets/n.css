@@ -425,3 +425,7 @@ em{font-style:italic;color:var(--brick-tx)}
   .ap-tbl th:nth-child(4),.ap-tbl td:nth-child(4),.ap-tbl th:nth-child(5),.ap-tbl td:nth-child(5){display:none}
 }
 .calm .desk{height:auto}.calm .desk-pin{position:static;height:auto}
+
+.desk-badge{display:inline-flex;align-items:center;gap:8px;margin:0;padding:6px 12px;border:1px solid rgba(207,92,71,.5);border-radius:99px;font:500 11px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--brick-tx)}
+.desk-badge span{font-size:8px}
+.app-lock{margin-left:auto;font:600 9.5px var(--sans);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--brick-tx);border:1px solid rgba(207,92,71,.5);border-radius:99px;padding:2px 6px}
