@@ -618,3 +618,7 @@ html:not(.calm) .sc{transition:none;will-change:opacity,transform}
 .pil-ix{padding-left:18px}
 .pil-ix::before{content:"";position:absolute;left:0;top:calc(6px + var(--pi,0)*33px);width:2px;height:21px;background:var(--brick-tx);transition:top .12s linear}
 .pil-ix li{transition:color .6s var(--ease)}
+
+html:not(.calm) .pil-ix li{color:color-mix(in srgb,var(--butter) calc(var(--lit,0)*100%),rgba(246,231,193,.2));transition:none}
+html:not(.calm) .pil-ix li b{color:color-mix(in srgb,var(--brick-tx) calc(var(--lit,0)*100%),rgba(246,231,193,.2))}
+html:not(.calm) .pil-ix::before{transition:none}

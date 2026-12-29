@@ -201,7 +201,8 @@ function onField(){
     el.style.opacity = o.toFixed(3); el.style.transform = "translateY(" + ((q < .5 ? 1 - inA : -(1 - outA))*28).toFixed(1) + "px)";
   });
   /* the index marker glides between the five ideas */
-  if(s >= 2 && s <= 6) pilIx.style.setProperty("--pi", (s - 2 + smooth(clamp((local - .8)/.2, 0, 1))).toFixed(3));
+  if(s >= 2 && s <= 6){ var pi = s - 2 + smooth(clamp((local - .8)/.2, 0, 1)); pilIx.style.setProperty("--pi", pi.toFixed(3));
+    pilItems.forEach(function(li, j){ li.style.setProperty("--lit", Math.max(0, 1 - Math.abs(j - pi)).toFixed(3)); }); }
   pilItems.forEach(function(li){ li.classList.toggle("on", +li.dataset.s === s); });
 }
 cv.addEventListener("pointermove", function(ev){ var b = cv.getBoundingClientRect(); ptr.x = ev.clientX - b.left; ptr.y = ev.clientY - b.top; ptr.on = true; });
