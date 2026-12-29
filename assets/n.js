@@ -166,7 +166,7 @@ function draw(now){
 /* ---------- The hero eye sits in the O of the wordmark ---------- */
 /* Closed with lashes, like the logo; now and then it opens, looks, and closes again. */
 var heroEye = N.makeEye($("heroEye"), {stroke:5.6});
-function heroCycle(){ if(calm) return; setTimeout(function(){ N.tweenEye(heroEye, 1, 1500, function(){ setTimeout(function(){ N.tweenEye(heroEye, 0, 1100, heroCycle); }, 2400); }); }, 3800 + Math.random()*3000); }
+function heroCycle(){ if(calm) return; setTimeout(function(){ N.tweenEye(heroEye, .3, 1800, function(){ setTimeout(function(){ N.tweenEye(heroEye, 1, 2600, function(){ setTimeout(function(){ N.tweenEye(heroEye, 0, 2000, heroCycle); }, 3000); }); }, 600); }); }, 7000 + Math.random()*5000); }
 heroCycle();
 
 /* ---------- (legacy) The eye flies into the O of the wordmark at Notice ---------- */
