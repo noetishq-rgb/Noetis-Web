@@ -289,8 +289,8 @@ $("shBook").addEventListener("click", function(){ var M = {strategy:"Brand Strat
 addEventListener("keydown", function(ev){ if(ev.key !== "Escape") return; if(!sheet.hidden) closeSheet(sheet); if(!bookSheet.hidden) closeSheet(bookSheet); });
 
 /* ---------- Booking ---------- */
-/* Set this to the studio's scheduler link (Cal.com or Calendly) to embed it.
-   Until then the button says so honestly and offers the enquiry instead. */
+/* The booking link lives in assets/booking.js. With it set, every Book a call
+   button goes straight to Cal.com; until then this sheet offers the enquiry. */
 var BOOKING_URL = "";
 var bookSheet = $("bookSheet");
 $("bookBtn").addEventListener("click", function(ev){

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Urbanist:ital,wght@0,400;0,500;1,400&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Syncopate:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/n.css?v=20261229b">
+<link rel="stylesheet" href="assets/n.css?v=20261229c">
 </head>
 <body data-page="field">
 <a class="skip" href="#main">Skip to content</a>
@@ -27,7 +27,7 @@
   <span class="progress" id="progress" aria-hidden="true"></span>
   <a class="brand" href="#hero" aria-label="NOETIS home"><img src="assets/noetis-wordmark-butter.png" alt="NOETIS" width="2400" height="349"></a>
   <nav class="nav" aria-label="Main"><a href="#hero">Home</a><a href="#services">Services</a><a href="#how">How we work</a><a href="#about">About</a><a href="#talk">Contact</a></nav>
-  <a class="nav-cta js-cta" href="#talk">Book a call <span aria-hidden="true">→</span></a>
+  <a class="nav-cta js-cta" href="#talk" data-book-call>Book a call <span aria-hidden="true">→</span></a>
   <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"><span class="sr">Menu</span><span class="c-tr-i" aria-hidden="true"><i></i><i></i></span></button>
 </header>
 
@@ -40,7 +40,7 @@
     <a href="#about"><span>04</span>About</a>
     <a href="#talk"><span>05</span>Contact</a>
   </nav>
-  <p class="menu-foot"><a href="mailto:hello@noetis.in">hello@noetis.in</a></p>
+  <p class="menu-foot"><a class="menu-book" href="#talk" data-book-call>Book a call <span aria-hidden="true">→</span></a><a href="mailto:hello@noetis.in">hello@noetis.in</a></p>
 </div>
 
 <main id="main">
@@ -51,7 +51,7 @@
   <div class="hero-mark"><img src="assets/noetis-wordmark-no-o-butter.png" alt="NOETIS" width="2400" height="349"><span class="hero-eye eye" id="heroEye" aria-hidden="true"></span></div>
   <h1 id="heroH">We help brands get noticed, <em>and remembered.</em></h1>
   <p class="hero-sub">Brand strategy, launch films, creator campaigns and social content for founders and growing businesses.</p>
-  <div class="hero-cta"><a class="btn js-cta" href="#talk">Book a call <span aria-hidden="true">→</span></a><a class="btn-line" href="#services">See our services</a></div>
+  <div class="hero-cta"><a class="btn js-cta" href="#talk" data-book-call>Book a call <span aria-hidden="true">→</span></a><a class="btn-line" href="#services">See our services</a></div>
 </section>
 
 <!-- Who we work with: recognise yourself, go to the right service -->
@@ -169,7 +169,7 @@
     <li><b>If it’s a fit, you get a proposal.</b> Scope, timeline and cost, before anything starts.</li>
   </ol>
   <div class="ways">
-    <button type="button" class="way js-cta" id="bookBtn"><span class="way-n">A</span><span class="way-t">Book a 30-minute discovery call</span><span class="way-d">Talk it through with us.</span></button>
+    <button type="button" class="way js-cta" id="bookBtn" data-book-call><span class="way-n">A</span><span class="way-t">Book a 30-minute discovery call</span><span class="way-d">Talk it through with us.</span></button>
     <a class="way" href="#write"><span class="way-n">B</span><span class="way-t">Write to us</span><span class="way-d">A few blanks. A minute.</span></a>
     <a class="way" href="mailto:hello@noetis.in"><span class="way-n">C</span><span class="way-t">hello@noetis.in</span><span class="way-d">Or just email.</span></a>
   </div>
@@ -237,7 +237,7 @@
       <button type="button" data-go="0" class="on">Overview</button><button type="button" data-go="1">How it works</button><button type="button" data-go="2">What you get</button>
       <i class="svx-ind" id="svxInd" aria-hidden="true"></i>
     </nav>
-    <div class="svx-tr"><button type="button" class="nav-cta" id="svxBook">Book a call</button><button type="button" class="svx-close" id="svxClose" aria-label="Close">Close <span aria-hidden="true">×</span></button></div>
+    <div class="svx-tr"><button type="button" class="nav-cta" id="svxBook" data-book-call>Book a call</button><button type="button" class="svx-close" id="svxClose" aria-label="Close">Close <span aria-hidden="true">×</span></button></div>
     <span class="svx-prog" aria-hidden="true"><i id="svxProg"></i></span>
   </div>
   <div class="svx-scroll" id="svxScroll"></div>
@@ -253,10 +253,11 @@
   </div>
 </div>
 
-<script src="assets/site.js?v=20261229b"></script>
-<script src="assets/n.js?v=20261229b"></script>
-<script src="assets/desk.js?v=20261229b"></script>
-<script src="assets/svx.js?v=20261229b"></script>
-<script src="assets/smooth.js?v=20261229b"></script>
+<script src="assets/booking.js?v=20261229c"></script>
+<script src="assets/site.js?v=20261229c"></script>
+<script src="assets/n.js?v=20261229c"></script>
+<script src="assets/desk.js?v=20261229c"></script>
+<script src="assets/svx.js?v=20261229c"></script>
+<script src="assets/smooth.js?v=20261229c"></script>
 </body>
 </html>

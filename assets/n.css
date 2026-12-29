@@ -622,3 +622,6 @@ html:not(.calm) .sc{transition:none;will-change:opacity,transform}
 html:not(.calm) .pil-ix li{color:color-mix(in srgb,var(--butter) calc(var(--lit,0)*100%),rgba(246,231,193,.2));transition:none}
 html:not(.calm) .pil-ix li b{color:color-mix(in srgb,var(--brick-tx) calc(var(--lit,0)*100%),rgba(246,231,193,.2))}
 html:not(.calm) .pil-ix::before{transition:none}
+
+.menu-book{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;background:var(--butter);color:var(--ink)!important;font:500 15px var(--sans);text-decoration:none}
+.menu-foot{align-items:center;gap:16px;flex-wrap:wrap}
