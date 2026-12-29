@@ -226,13 +226,7 @@ var SV = [
      var c = "", n = 11, cell = 560/n;
      for(var y=0;y<n;y++) for(var x=0;x<n;x++){ var px = 20 + x*cell + cell/2, py = 20 + y*cell + cell/2, dx = (px-300)/170, dy = (py-300)/(y < 5.5 ? 110 : 100), inside = Math.abs(dy) < 1 - dx*dx*.95 && Math.abs(dx) < 1, ring = Math.abs(Math.hypot(px-300,py-300) - 250) < cell*.55, iris = Math.hypot(px-300,py-300) < 52;
        c += '<rect x="'+(px-cell*.36).toFixed(1)+'" y="'+(py-cell*.36).toFixed(1)+'" width="'+(cell*.72).toFixed(1)+'" height="'+(cell*.72).toFixed(1)+'" class="'+(iris ? 'acc' : (inside || ring) ? 'fil' : 'mut')+'"'+(iris || inside || ring ? '' : ' opacity=".6"')+'/>'; }
-     return '<svg viewBox="0 0 600 600">'+c+'</svg>'; }},
-  {id:"intelligence", who:"For teams making brand decisions on instinct, who want evidence.", does:"We study your category, customers, competitors and the online conversation, and organise it into one brand knowledge base your team can use.", cta:"Explore brand intelligence", name:"Brand Intelligence", head:"Understand your brand beyond what meets the eye.", line:"Research, structured into one source of truth your whole team can use.",
-   steps:[["Collect","Everything people already say."],["Read five lenses","Category, people, competition, presence, the internet."],["Connect","Gaps, tensions, white space."],["Structure","One brand knowledge base."]],
-   gets:["Five-lens brand investigation","Insight map: gaps and white space","Structured brand knowledge base","Guides for using it with AI assistants"],
-   note:"Research-led by our team today. A software layer is in development and not offered yet.",
-   vis:function(){ var c = ""; for(var k=0;k<15;k++) c += '<path class="mut" d="M20 '+(76+k*32)+' H580" opacity="'+(.25+(k%3)*.15)+'"/>';
-     return '<svg viewBox="0 0 600 600">'+c+'<g transform="translate(300 300)"><circle r="150" fill="#050505"/><circle class="dr" r="150"/><path class="dr" d="M-110 0 Q0 -110 110 0 Q0 96 -110 0"/><circle class="fil" r="36"/><circle class="acc" r="8"/><path class="dr" d="M-150 0 H-210 M150 0 H210" opacity=".5"/></g><text x="300" y="490" text-anchor="middle">beyond what meets the eye</text></svg>'; }}
+     return '<svg viewBox="0 0 600 600">'+c+'</svg>'; }}
 ];
 var track = $("track"), svcVis = $("svcVis");
 SV.forEach(function(s, k){
@@ -263,7 +257,7 @@ function fill(k){
   $("shK").textContent = "0"+(k+1)+" · "+s.name; $("shT").textContent = s.head; $("shL").textContent = s.line + (s.note ? " " + s.note : "");
   $("shSteps").innerHTML = s.steps.map(function(x, j){ return '<li style="transition-delay:'+(.35+j*.12)+'s"><b>'+N.esc(x[0])+'</b><span>'+N.esc(x[1])+'</span></li>'; }).join("");
   $("shGets").innerHTML = s.gets.map(function(g){ return "<li>"+N.esc(g)+"</li>"; }).join("");
-  $("shBook").href = "#talk"; $("shBook").dataset.svc = s.id; $("shMore").href = "services.html#"+s.id;
+  $("shBook").href = "#talk"; $("shBook").dataset.svc = s.id;
 }
 function openSheet(el, k, x, y){
   lastFocus = document.activeElement; fill(k);
@@ -275,8 +269,8 @@ function openSheet(el, k, x, y){
 function closeSheet(el){ el.classList.remove("open"); document.body.style.overflow = ""; setTimeout(function(){ el.hidden = true; }, calm ? 0 : 700); if(lastFocus) lastFocus.focus({preventScroll:true}); }
 track.addEventListener("click", function(ev){ var b = ev.target.closest(".open-b"); if(b) openSheet(sheet, +b.dataset.k, ev.clientX, ev.clientY); var bk = ev.target.closest(".book-svc"); if(bk){ var M = {strategy:"Brand Strategy", films:"Launch Films", ugc:"UGC Campaigns", social:"Social & Content Strategy", intelligence:"Brand Intelligence"}; sel.value = M[bk.dataset.svc]; fitSel(); } });
 $("shX").addEventListener("click", function(){ closeSheet(sheet); });
-$("shPrev").addEventListener("click", function(){ fill((cur+4)%5); });
-$("shNext").addEventListener("click", function(){ fill((cur+1)%5); });
+$("shPrev").addEventListener("click", function(){ fill((cur+SV.length-1)%SV.length); });
+$("shNext").addEventListener("click", function(){ fill((cur+1)%SV.length); });
 $("shBook").addEventListener("click", function(){ var M = {strategy:"Brand Strategy", films:"Launch Films", ugc:"UGC Campaigns", social:"Social & Content Strategy", intelligence:"Brand Intelligence"}; $("f-svc").value = M[this.dataset.svc]; fitSel(); closeSheet(sheet); });
 addEventListener("keydown", function(ev){ if(ev.key !== "Escape") return; if(!sheet.hidden) closeSheet(sheet); if(!bookSheet.hidden) closeSheet(bookSheet); });
 
