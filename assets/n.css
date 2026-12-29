@@ -168,7 +168,7 @@ em{font-style:italic;color:var(--brick-tx)}
 .way-t{font:400 clamp(24px,2.3vw,36px)/1.1 var(--serif)}
 .way-d{font-size:14px;color:var(--b45)}
 .letter{margin-top:clamp(80px,10vw,150px);scroll-margin-top:20vh}
-.letter>p{margin:0;font:400 clamp(24px,2.5vw,42px)/1.4 var(--serif);letter-spacing:-.01em;max-width:32ch}
+.letter>p{margin:0;font:400 clamp(20px,1.8vw,30px)/1.5 var(--serif);letter-spacing:0;max-width:38ch}
 .letter input,.letter select{font:inherit;font-style:italic;color:var(--butter);background:none;border:0;border-bottom:1px solid var(--b45);padding:0 .08em;margin:0 .05em;border-radius:0;outline:0;max-width:100%;transition:border-color .3s}
 .letter input::placeholder{color:var(--b20)}
 .letter input:focus,.letter select:focus{border-color:var(--brick-tx)}
