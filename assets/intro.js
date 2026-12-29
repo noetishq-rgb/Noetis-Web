@@ -15,7 +15,7 @@ if(!location.hash || location.hash === "#intro") scrollTo(0, 0);
 
 var stage = sec.querySelector(".intro-stage"), cv = sec.querySelector("canvas"), ctx = cv.getContext("2d");
 var hint = sec.querySelector(".intro-hint"), skip = sec.querySelector(".intro-skip");
-var hx = sec.querySelector(".hx"), mark = sec.querySelector(".hx-mark"), eyeEl = document.getElementById("heroEye"), h1 = sec.querySelector(".hx-h");
+var hx = sec.querySelector(".hx"), top = sec.querySelector(".hx-top"), shift = 0, mark = sec.querySelector(".hx-mark"), eyeEl = document.getElementById("heroEye"), h1 = sec.querySelector(".hx-h");
 var calm = document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 var small = matchMedia("(max-width:600px)").matches;
 var BUT = "246,231,193", BRK = "163,58,42", BRL = "207,92,71";
@@ -140,7 +140,7 @@ function draw(now){
   var shut = ease(seg(q, .74, .84));               // closes into the logo's resting eye
   var hand = ease(seg(q, .82, .87));               // canvas eye hands over to the live logo eye
   var lett = io(seg(q, .84, .95));                 // N from the left, ETIS from the right
-  var ui = q > .93;
+  var ui = q > .95;
 
   /* wander + pointer */
   var T = now/1000, wx = Math.sin(T*.43)*.5 + Math.sin(T*.19)*.3, wy = Math.sin(T*.31 + 1)*.35;
@@ -156,6 +156,10 @@ function draw(now){
     for(var k = 0; k < stars.length; k++){ var s = stars[k]; ctx.fillStyle = col(BUT, s.a*(.6 + .4*Math.sin(T*1.5 + s.tw))*amb); ctx.fillRect(s.x*W, s.y*H, s.s, s.s); }
   }
 
+  /* the wordmark waits in the middle of the screen, then rises into place as the rest appears */
+  var rise = calm ? 1 : io(seg(q, .9, .985));
+  if(top){ var tb = top.getBoundingClientRect(), base = tb.top - shift + tb.height/2, want = (1 - rise)*(stage.clientHeight/2 - base);
+    if(Math.abs(want - shift) > .3){ shift = want; top.style.transform = shift ? "translate3d(0," + shift.toFixed(1) + "px,0)" : ""; } }
   /* where the O is */
   var er = eyeEl ? eyeEl.getBoundingClientRect() : {left:W/2 - 40, top:H/2 - 40, width:80, height:80};
   var sr = stage.getBoundingClientRect();

@@ -1,38 +1,44 @@
 /* NOETIS craft layer: editorial hero, word reveals, cursor, details. Loads after n.css. */
 
-/* ---------- Hero: wordmark across the page, statement + index on a grid ---------- */
-.hero.hx{display:flex;flex-direction:column;align-items:stretch;justify-content:space-between;text-align:left;min-height:100svh;padding:104px var(--m) 28px;gap:clamp(28px,5vh,60px)}
-.hx-k{display:flex;justify-content:space-between;margin:0 0 clamp(18px,3vh,30px);font:400 11px/1 var(--caps);letter-spacing:.32em;text-transform:uppercase;color:var(--b45)}
+/* ---------- Hero: centred. Wordmark, statement, the four services, one action ---------- */
+.hero.hx{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:100svh;padding:96px var(--m) 24px;gap:0}
+.hx-top{display:flex;flex-direction:column;align-items:center;width:100%}
+.hx-k{display:flex;justify-content:center;gap:28px;margin:0 0 clamp(20px,3.4vh,34px);font:400 11px/1 var(--caps);letter-spacing:.32em;text-transform:uppercase;color:var(--b45)}
+.hx-k span+span::before{content:"·";margin-right:28px;color:var(--b20)}
 .hx-k em{font-style:normal;color:var(--brick-tx)}
-.hero .hx-mark{width:100%;max-width:none;margin:0}
-.hx-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 24px;align-items:end}
-.hero h1.hx-h{grid-column:1/8;margin:0;max-width:none;font:400 clamp(44px,5.4vw,96px)/.98 var(--serif);letter-spacing:-.035em}
-.hx-side{grid-column:9/13;display:flex;flex-direction:column;gap:22px}
-.hx-sub{margin:0;color:var(--b70);font-size:16px;line-height:1.5;max-width:36ch}
-.hx-svcs{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.hx-svcs li{border-bottom:1px solid var(--line)}
-.hx-svcs a{position:relative;display:grid;grid-template-columns:34px 1fr auto;align-items:baseline;padding:12px 0;text-decoration:none;color:var(--butter);font:400 clamp(17px,1.35vw,21px)/1.2 var(--serif);overflow:hidden}
+.hero .hx-mark{width:min(44vw,600px);max-width:none;margin:0 auto clamp(28px,5vh,52px)}
+.hero-eye .lash{stroke:#A33A2A}
+.hx-grid{display:flex;flex-direction:column;align-items:center;width:100%}
+.hero h1.hx-h{margin:0;max-width:20ch;font:400 clamp(38px,4.4vw,76px)/1.02 var(--serif);letter-spacing:-.03em}
+.hx-side{display:flex;flex-direction:column;align-items:center;gap:0;width:100%}
+.hx-sub{margin:20px 0 0;color:var(--b70);font-size:clamp(15px,1.15vw,18px);line-height:1.5;max-width:52ch}
+.hx-svcs{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0;margin:clamp(26px,4vh,40px) 0 0;padding:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hx-svcs li+li{border-left:1px solid var(--line)}
+.hx-svcs a{position:relative;display:flex;align-items:baseline;gap:10px;padding:13px clamp(14px,1.6vw,26px);text-decoration:none;color:var(--butter);font:400 clamp(15px,1.15vw,18px)/1.2 var(--serif)}
 .hx-svcs a::before{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:var(--brick-tx);transform:scaleX(0);transform-origin:right;transition:transform .6s var(--ease)}
-.hx-svcs i{font:500 11px var(--mono);font-style:normal;color:var(--b45)}
-.hx-svcs b{font:400 16px var(--sans);opacity:.45;transform:translateX(-6px);transition:transform .5s var(--ease),opacity .5s,color .3s}
-.hx-svcs span{transition:transform .5s var(--ease)}
+.hx-svcs i{font:500 10px var(--mono);font-style:normal;color:var(--b45);transition:color .3s}
+.hx-svcs b{display:none}
 .hx-svcs a:hover::before,.hx-svcs a:focus-visible::before{transform:scaleX(1);transform-origin:left}
-.hx-svcs a:hover span{transform:translateX(6px)}
-.hx-svcs a:hover b{opacity:1;transform:none;color:var(--brick-tx)}
-.hero .hx-cta{justify-content:flex-start;margin-top:6px;gap:24px}
-.hx-foot{display:flex;justify-content:space-between;align-items:center;padding-top:16px;border-top:1px solid var(--line);font-size:13px;color:var(--b45)}
+.hx-svcs a:hover i{color:var(--brick-tx)}
+.hero .hx-cta{justify-content:center;margin-top:clamp(24px,4vh,36px);gap:26px}
+.hx-foot{position:absolute;left:var(--m);right:var(--m);bottom:20px;display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--b45)}
 .hx-scroll{display:inline-flex;align-items:center;gap:10px;font:400 10px var(--caps);letter-spacing:.3em;text-transform:uppercase}
 .hx-scroll i{position:relative;width:1px;height:26px;background:var(--b20);overflow:hidden}
 .hx-scroll i::after{content:"";position:absolute;left:0;top:-40%;width:1px;height:40%;background:var(--butter);animation:hxDrop 2.2s var(--ease) infinite}
 @keyframes hxDrop{to{top:110%}}
 @media (max-width:900px){
-  .hero.hx{padding-top:92px;justify-content:flex-start}
+  .hero.hx{padding-top:84px;padding-bottom:60px}
   .hx-k{font-size:9px;letter-spacing:.26em}
   .hx-k span:last-child{display:none}
-  .hero h1.hx-h,.hx-side{grid-column:1/13}
-  .hero h1.hx-h{font-size:clamp(38px,10.5vw,60px);margin-bottom:26px}
-  .hx-foot{margin-top:auto}
+  .hero .hx-mark{width:min(72vw,440px)}
+  .hero h1.hx-h{font-size:clamp(32px,8.6vw,52px)}
+  .hx-svcs{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .hx-svcs li+li{border-left:0}
+  .hx-svcs li:nth-child(even){border-left:1px solid var(--line)}
+  .hx-svcs li:nth-child(n+3){border-top:1px solid var(--line)}
+  .hx-svcs a{justify-content:center;padding:12px 8px;font-size:14px}
   .hero .hx-cta{flex-direction:row;flex-wrap:wrap}
+  .hx-foot{display:none}
 }
 
 /* ---------- Reveal system: words rise out of a mask, blocks fade up ---------- */
