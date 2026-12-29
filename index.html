@@ -128,22 +128,22 @@
       <p class="desk-badge"><span aria-hidden="true">●</span> Proprietary · Built in-house</p>
       <h2 id="deskH">Our own research desk, <em>built for our clients.</em></h2>
       <p class="desk-lede">NOETIS Research reads how brands and categories perform, so every idea we bring you starts with evidence.</p>
-      <ul class="desk-f">
-        <li><b>Brand read</b><span>What works for a brand: formats, timing, top posts.</span></li>
-        <li><b>Competitor compare</b><span>Where you lead your category, and where you trail.</span></li>
-        <li><b>Winners feed</b><span>Posts beating their normal, and why.</span></li>
+      <ul class="desk-f" role="tablist" aria-label="Research desk features">
+        <li><button type="button" role="tab" class="on" aria-selected="true" data-desk="0"><b>Brand read</b><span>What works for a brand: formats, timing, top posts.</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-desk="1"><b>Competitor compare</b><span>Where you lead your category, and where you trail.</span></button></li>
+        <li><button type="button" role="tab" aria-selected="false" data-desk="2"><b>Winners feed</b><span>Posts beating their normal, and why.</span></button></li>
       </ul>
       <a class="btn-line desk-cta" href="#talk">See it on a discovery call</a>
     </div>
-    <div class="desk-r" aria-hidden="true">
-      <div class="app" id="deskApp">
+    <div class="desk-r">
+      <div class="app" id="deskApp" aria-live="polite">
         <aside class="app-side">
           <div class="app-brand"><img src="assets/noetis-wordmark-butter.png" alt="" width="2400" height="349"><span>Research</span></div>
-          <div class="app-nav"><span class="on">Brand read</span><span>Competitor compare</span><span>Winners feed</span></div>
+          <div class="app-nav"><button type="button" class="on" data-desk="0" tabindex="-1">Brand read</button><button type="button" data-desk="1" tabindex="-1">Competitor compare</button><button type="button" data-desk="2" tabindex="-1">Winners feed</button></div>
         </aside>
         <div class="app-main in" id="deskMain"></div>
       </div>
-      <p class="desk-cap">Sample data, fictional brand.</p>
+      <p class="desk-cap">Sample data, fictional brands. Pick a feature on the left to look inside.</p>
     </div>
   </div>
 </section>
