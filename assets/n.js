@@ -233,7 +233,7 @@ var SV = [
 ];
 var track = $("track"), svcVis = $("svcVis");
 SV.forEach(function(s, k){
-  var li = document.createElement("li"); li.className = "svc-r" + (k === 0 ? " open" : ""); li.id = "svc-"+s.id;
+  var li = document.createElement("li"); li.className = "svc-r"; li.id = "svc-"+s.id;
   li.innerHTML = '<button type="button" class="svc-h" aria-expanded="'+(k === 0)+'" aria-controls="svcd-'+s.id+'"><span class="svc-n">0'+(k+1)+'</span><span class="svc-name">'+s.name+'</span><span class="svc-head">'+s.head+'</span><span class="svc-pm" aria-hidden="true"></span></button>'
     + '<div class="svc-d" id="svcd-'+s.id+'"><div class="svc-di"><p class="svc-who">'+s.who+'</p><p class="prob">'+s.does+'</p><div class="svc-cols"><div><p class="lbl">What’s included</p><ul class="pgets">'+s.gets.map(function(g){ return '<li>'+g+'</li>'; }).join('')+'</ul></div><div><p class="lbl">How it runs</p><ol class="psteps">'+s.steps.map(function(x){ return '<li><b>'+x[0]+'</b> '+x[1]+'</li>'; }).join('')+'</ol></div></div>'
     + (s.note ? '<p class="svc-note">'+s.note+'</p>' : '')
@@ -245,13 +245,14 @@ var svcRows = Array.prototype.slice.call(track.children), svcVs = Array.prototyp
 function showSvc(k){ svcVs.forEach(function(v, j){ v.classList.toggle("on", j === k); }); }
 svcRows.forEach(function(li, k){
   var h = li.querySelector(".svc-h");
-  h.addEventListener("click", function(){ var was = li.classList.contains("open"); svcRows.forEach(function(o){ o.classList.remove("open"); o.querySelector(".svc-h").setAttribute("aria-expanded","false"); }); if(!was){ li.classList.add("open"); h.setAttribute("aria-expanded","true"); } showSvc(k); });
+  h.removeAttribute("aria-expanded"); h.setAttribute("aria-haspopup","dialog");
+  h.addEventListener("click", function(ev){ showSvc(k); if(window.NOETIS_SVX) window.NOETIS_SVX.open(SV[k].id, ev.clientX, ev.clientY); });
   li.addEventListener("mouseenter", function(){ if(fine) showSvc(k); });
 });
 track.addEventListener("mouseleave", function(){ var o = svcRows.findIndex(function(li){ return li.classList.contains("open"); }); if(o >= 0) showSvc(o); });
 function onReel(){}
 function openSvc(id){ var k = SV.findIndex(function(x){ return x.id === id; }); if(k < 0) return; svcRows.forEach(function(o, j){ o.classList.toggle("open", j === k); o.querySelector(".svc-h").setAttribute("aria-expanded", j === k); }); showSvc(k); }
-document.addEventListener("click", function(ev){ var a = ev.target.closest("[data-open]"); if(!a) return; ev.preventDefault(); openSvc(a.dataset.open); var el = $("svc-"+a.dataset.open); setTimeout(function(){ scrollTo({top: el.getBoundingClientRect().top + scrollY - 96, behavior: calm ? "auto" : "smooth"}); }, 60); });
+document.addEventListener("click", function(ev){ var a = ev.target.closest("[data-open]"); if(!a) return; ev.preventDefault(); if(window.NOETIS_SVX) window.NOETIS_SVX.open(a.dataset.open, ev.clientX, ev.clientY); });
 
 /* ---------- Full-screen sheet ---------- */
 var sheet = $("sheet"), cur = 0, lastFocus = null;
