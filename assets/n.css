@@ -612,3 +612,9 @@ em{font-style:italic;color:var(--brick-tx)}
 .svx-home{flex:none;display:inline-flex;align-items:center;margin-right:10px;padding:8px 4px}
 .svx-home img{height:14px;width:auto;display:block}
 @media (max-width:1100px){ .svx-home{display:none} }
+
+/* Pillars: scroll-linked words, gliding index marker */
+html:not(.calm) .sc{transition:none;will-change:opacity,transform}
+.pil-ix{padding-left:18px}
+.pil-ix::before{content:"";position:absolute;left:0;top:calc(6px + var(--pi,0)*33px);width:2px;height:21px;background:var(--brick-tx);transition:top .12s linear}
+.pil-ix li{transition:color .6s var(--ease)}

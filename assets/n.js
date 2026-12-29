@@ -85,7 +85,8 @@ var t0 = performance.now();
 function draw(now){
   var t = (now - t0)/1000, cx = W/2, cy = H/2;
   ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-  var s = scene, L = local, follow = calm ? 1 : .07;
+  var dt = Math.min(.05, Math.max(.001, (now - (draw.last || now))/1000)); draw.last = now;
+  var s = scene, L = local, follow = calm ? 1 : 1 - Math.exp(-dt*3.6), fade = calm ? 1 : 1 - Math.exp(-dt*3.2), fast = 1 - Math.exp(-dt*12);
   var scanX = s === 5 ? ((t*.22) % 1.3 - .15)*W : -999;
 
   /* targets */
@@ -104,7 +105,7 @@ function draw(now){
       if(d < rad && d > .1){ var f = (rad - d)/rad; tx += dx/d*f*(s === 4 ? 70 : 46); ty += dy/d*f*(s === 4 ? 70 : 46); }
       p.lens = lerp(p.lens, s <= 1 && p.w && d < 110 ? 1 : 0, .12);
     } else p.lens = lerp(p.lens, 0, .1);
-    p.x = lerp(p.x, tx, s <= 0 && !calm ? .2 : follow); p.y = lerp(p.y, ty, s <= 0 && !calm ? .2 : follow); p.a = lerp(p.a, ta, calm ? 1 : .06);
+    p.x = lerp(p.x, tx, s <= 0 && !calm ? fast : follow); p.y = lerp(p.y, ty, s <= 0 && !calm ? fast : follow); p.a = lerp(p.a, ta, fade);
     if(s === 5 && Math.abs(p.x - scanX) < 26 && p.sig) p.lit = 1;
     p.lit *= s === 5 ? .995 : (s >= 6 ? 1 : .9);
   });
@@ -193,6 +194,14 @@ function onField(){
   var inField = field.getBoundingClientRect().bottom > innerHeight*.5;
   var c = inField ? SCENES[s] : (document.getElementById("talk").getBoundingClientRect().top < innerHeight*.5 ? {n:"05", name:"Let’s talk"} : document.getElementById("about").getBoundingClientRect().top < innerHeight*.5 ? {n:"04", name:"About"} : document.getElementById("how").getBoundingClientRect().top < innerHeight*.5 ? {n:"03", name:"Method"} : {n:"03", name:"Services"});
   pilIx.classList.toggle("on", inField && s >= 2 && s <= 6);
+  /* scene words follow the scroll itself: they drift in and out instead of switching */
+  if(!calm) scenesEl.forEach(function(el){
+    var k = +el.dataset.s, a = k ? SCENES[k-1].to : 0, b = SCENES[k].to, span = b - a, q = (p - a)/span;
+    var inA = k <= 1 ? 1 : smooth(q/.14), outA = k >= 7 ? 1 : smooth((1 - q)/.14), o = q < 0 || q > 1 ? 0 : Math.min(inA, outA);
+    el.style.opacity = o.toFixed(3); el.style.transform = "translateY(" + ((q < .5 ? 1 - inA : -(1 - outA))*28).toFixed(1) + "px)";
+  });
+  /* the index marker glides between the five ideas */
+  if(s >= 2 && s <= 6) pilIx.style.setProperty("--pi", (s - 2 + smooth(clamp((local - .8)/.2, 0, 1))).toFixed(3));
   pilItems.forEach(function(li){ li.classList.toggle("on", +li.dataset.s === s); });
 }
 cv.addEventListener("pointermove", function(ev){ var b = cv.getBoundingClientRect(); ptr.x = ev.clientX - b.left; ptr.y = ev.clientY - b.top; ptr.on = true; });
