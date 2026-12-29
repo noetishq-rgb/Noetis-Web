@@ -164,7 +164,10 @@ function draw(now){
 }
 
 /* ---------- The hero eye sits in the O of the wordmark ---------- */
-var heroEye = N.makeEye($("heroEye"), {stroke:5.6}); setTimeout(function(){ N.openSlow(heroEye, function(){ heroEye.blinks = true; }); }, calm ? 0 : 500);
+/* Closed with lashes, like the logo; now and then it opens, looks, and closes again. */
+var heroEye = N.makeEye($("heroEye"), {stroke:5.6});
+function heroCycle(){ if(calm) return; setTimeout(function(){ N.tweenEye(heroEye, 1, 1500, function(){ setTimeout(function(){ N.tweenEye(heroEye, 0, 1100, heroCycle); }, 2400); }); }, 3800 + Math.random()*3000); }
+heroCycle();
 
 /* ---------- (legacy) The eye flies into the O of the wordmark at Notice ---------- */
 function placeEye(inO){
