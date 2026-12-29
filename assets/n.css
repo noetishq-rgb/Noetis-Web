@@ -608,3 +608,7 @@ em{font-style:italic;color:var(--brick-tx)}
 .nav a.on{color:var(--butter)}
 @media (max-width:860px){ .head{grid-template-columns:1fr auto} }
 .menu nav a.on{color:var(--butter)}
+
+.svx-home{flex:none;display:inline-flex;align-items:center;margin-right:10px;padding:8px 4px}
+.svx-home img{height:14px;width:auto;display:block}
+@media (max-width:1100px){ .svx-home{display:none} }

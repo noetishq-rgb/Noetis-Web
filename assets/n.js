@@ -330,10 +330,22 @@ mb.addEventListener("click", function(){ N.store.set("noetis-calm", calm ? "0" :
 /* Header: mark the section you are in */
 (function(){
   var links = document.querySelectorAll('.nav a[href^="#"], .menu nav a[href^="#"]'); if(!links.length) return;
-  var map = [["hero",""],["who",""],["services","services"],["top","how"],["how","how"],["desk","how"],["about","about"],["talk","talk"]], cur = null, rq = 0;
+  var map = [["hero","hero"],["who","hero"],["services","services"],["top","how"],["how","how"],["desk","how"],["about","about"],["talk","talk"]], cur = null, rq = 0;
   function mark(){ rq = 0; var mid = innerHeight*.5, k = "";
     map.forEach(function(m){ var el = document.getElementById(m[0]); if(el && el.getBoundingClientRect().top <= mid) k = m[1]; });
     if(k === cur) return; cur = k;
     Array.prototype.forEach.call(links, function(a){ var on = !!k && a.getAttribute("href") === "#"+k; a.classList.toggle("on", on); if(on) a.setAttribute("aria-current","true"); else a.removeAttribute("aria-current"); }); }
   addEventListener("scroll", function(){ if(!rq) rq = requestAnimationFrame(mark); }, {passive:true}); mark();
+})();
+
+/* The logo always takes you home: closes any open view and returns to the top */
+(function(){
+  document.addEventListener("click", function(e){
+    var a = e.target.closest('.brand, .svx-home, a[href="#hero"]'); if(!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault();
+    var svx = document.getElementById("svx"), menu = document.getElementById("menu"), mb = document.getElementById("menuBtn");
+    if(menu && !menu.hidden && mb) mb.click();
+    if(svx && !svx.hidden){ var c = document.getElementById("svxClose"); if(c) c.click(); }
+    setTimeout(function(){ scrollTo({top:0, behavior: document.documentElement.classList.contains("calm") ? "auto" : "smooth"}); try{ history.replaceState(history.state, "", location.pathname + location.search); }catch(err){} }, svx && !svx.hidden ? 120 : 0);
+  });
 })();
