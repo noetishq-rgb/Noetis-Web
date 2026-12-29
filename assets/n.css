@@ -511,3 +511,49 @@ em{font-style:italic;color:var(--brick-tx)}
 .ap-wins{position:relative}
 .ap-wblur{display:contents}
 .ap-wblur .ap-win{filter:blur(5px);opacity:.6;pointer-events:none}
+
+/* ---------- Phone pass ---------- */
+@media (max-width:600px){
+  :root{--m:22px}
+  /* calmer rhythm between sections */
+  .who{padding:72px var(--m) 64px}
+  .svcs{padding:80px var(--m) 64px}
+  .loop{min-height:0;row-gap:36px;padding:80px var(--m)}
+  .loop-c{width:78vw}
+  .desk{padding:80px var(--m)}
+  .about{padding:88px var(--m) 72px}
+  .talk{min-height:0;padding:88px var(--m) 72px}
+  .about-cols{gap:0;margin-top:40px}
+  .about-cols p{font-size:19px}
+  /* loop steps: name above its line */
+  .loop-steps li{padding:14px 0}
+  .loop-steps b{display:block;min-width:0;margin:0 0 4px;font-size:22px}
+  /* tap targets: at least 44px tall */
+  .who-go{gap:4px 22px}
+  .who-go a,.desk-cta,.btn-line{display:inline-flex;align-items:center;min-height:44px;padding-bottom:0;border-bottom:0;text-decoration:underline;text-decoration-color:var(--b45);text-underline-offset:6px}
+  .foot-row a{display:inline-flex;align-items:center;min-height:44px}
+  .btn{padding:16px 26px}
+  .svc-h{padding-top:20px;padding-bottom:20px}
+  /* contact */
+  .way{padding:18px 0}
+  .letter>p{font-size:21px;line-height:1.9}
+  .letter input,.letter select{min-height:40px;font-size:20px}
+  .send-b{width:100%;justify-content:center}
+  /* research desk */
+  .desk-l h2{font-size:34px}
+  .desk-f button{padding:16px 36px 16px 0}
+  .desk-f button.on{padding-left:16px}
+  /* service view */
+  .svx-tabs{-webkit-mask:linear-gradient(90deg,#000 85%,transparent);mask:linear-gradient(90deg,#000 85%,transparent);scroll-snap-type:x mandatory}
+  .svx-tabs button{scroll-snap-align:start}
+  .svx-close{padding:10px 16px}
+  .sv-t{font-size:44px}
+  .sv-ctas{gap:12px 22px}
+  .sv-get li{font-size:16px;padding:16px 0}
+  .sv-get .btn{width:100%;justify-content:center}
+}
+@media (max-width:600px){
+  .menu-btn{padding:16px 2px 16px 16px}
+  .svcs-vis{display:block;position:relative;top:auto;grid-column:1/-1;height:230px;aspect-ratio:auto;margin:8px 0 18px}
+  .svcs-vis .sv-cap{left:50%;transform:translateX(-50%);white-space:nowrap}
+}

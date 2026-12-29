@@ -120,6 +120,7 @@ function render(){
   cv = $("svCv"); ctx = cv.getContext("2d"); sec = $("svFx"); bar = $("svBar"); bgc = $("svBg");
   steps = Array.prototype.slice.call(document.querySelectorAll("#svSteps .sv-step")).map(function(el){ var r = el.dataset.r.split(","); return {el:el, a:+r[0], b:+r[1]}; });
   Array.prototype.forEach.call(tabs.children, function(b, k){ b.classList.toggle("on", k === si); b.setAttribute("aria-selected", k === si); });
+  var tb = tabs.children[si]; tabs.scrollLeft = tb.offsetLeft - (tabs.clientWidth - tb.offsetWidth)/2;
   scroller.scrollTop = 0; size(); drawBg(); onScroll();
 }
 function size(){
@@ -264,6 +265,10 @@ addEventListener("resize", function(){ if(!root.hidden){ size(); run(); } });
     addEventListener("resize", function(){ if(!rq) rq = requestAnimationFrame(draw); });
     play();
   });
+  /* On phones there is no hover: the objects take turns while the list is on screen */
+  var phone = matchMedia("(max-width:600px)"), turn = 0, timer = 0;
+  function rotate(){ if(!phone.matches) return; turn = (turn + 1) % cards.length; Array.prototype.forEach.call(cards, function(c, j){ c.classList.toggle("on", j === turn); }); }
+  if("IntersectionObserver" in window) new IntersectionObserver(function(es){ clearInterval(timer); if(es[0].isIntersecting && phone.matches && !calm) timer = setInterval(rotate, 3600); }).observe(vis);
 })();
 
 window.NOETIS_SVX = { open: function(id, x, y){ var k = typeof id === "number" ? id : S.findIndex(function(s){ return s.id === id; }); if(k >= 0) open(k, x, y); } };
