@@ -21,7 +21,7 @@ h1,h2,h3{margin:0;font-weight:500}
 :focus-visible{outline:1.5px solid var(--brick-tx);outline-offset:4px}
 .eye{display:block}
 .eye svg{display:block;width:100%;height:100%;overflow:visible}
-.kick{margin:0;font:400 10px/1 var(--caps);letter-spacing:.32em;text-transform:uppercase;color:var(--b45)}
+.kick{margin:0;font:400 11px/1 var(--caps);letter-spacing:.3em;text-transform:uppercase;color:var(--b70)}
 em{font-style:italic;color:var(--brick-tx)}
 
 /* ---------- Navigation ---------- */
@@ -101,6 +101,7 @@ em{font-style:italic;color:var(--brick-tx)}
 .sv{position:absolute;inset:0;opacity:0;transition:opacity .6s var(--ease)}
 .sv.on{opacity:1}
 .sv svg{width:100%;height:calc(100% - 30px);overflow:visible}
+.sv-px{display:block;margin:0 auto}
 .sv-cap{position:absolute;left:0;bottom:0;margin:0;font:500 11px var(--mono);color:var(--b45);letter-spacing:.04em}
 .svcs-list{grid-column:6/13;list-style:none;margin:0;padding:0;border-bottom:1px solid var(--line)}
 .svc-r{border-top:1px solid var(--line)}

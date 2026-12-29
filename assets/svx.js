@@ -224,8 +224,47 @@ root.addEventListener("click", function(e){
   if(e.target.closest("[data-how]")){ scroller.scrollTo({top: sec.offsetTop, behavior: calm ? "auto" : "smooth"}); }
 });
 $("svxClose").addEventListener("click", close);
-document.addEventListener("keydown", function(e){ if(!root.hidden && e.key === "Escape") close(); });
+document.addEventListener("keydown", function(e){
+  if(root.hidden) return;
+  if(e.key === "Escape") close();
+  if(e.key === "Tab"){ /* keep focus inside the open service */
+    var f = Array.prototype.filter.call(root.querySelectorAll("button,a[href]"), function(el){ return el.offsetParent; });
+    if(!f.length) return; var a = f[0], z = f[f.length-1];
+    if(e.shiftKey && document.activeElement === a){ e.preventDefault(); z.focus(); }
+    else if(!e.shiftKey && document.activeElement === z){ e.preventDefault(); a.focus(); }
+  }
+});
 addEventListener("resize", function(){ if(!root.hidden){ size(); run(); } });
+
+/* ---------- The same objects, small, beside the services list ---------- */
+(function(){
+  var vis = document.getElementById("svcVis"); if(!vis) return;
+  var cards = vis.querySelectorAll(".sv");
+  Array.prototype.forEach.call(cards, function(card, k){
+    var s = S[k]; if(!s) return;
+    var old = card.querySelector("svg"); if(old) old.remove();
+    var c = document.createElement("canvas"); c.className = "sv-px"; card.insertBefore(c, card.firstChild);
+    var g = c.getContext("2d"), ob = build(s.obj), start = 0, rq = 0;
+    function draw(now){
+      rq = 0; var box = card.getBoundingClientRect(); if(!box.width) return;
+      var dpr = Math.min(2, devicePixelRatio || 1), cell = Math.max(3, Math.floor(Math.min(box.width/GW, (box.height - 40)/GH)));
+      var W = cell*GW, H = cell*GH; if(c.width !== W*dpr){ c.width = W*dpr; c.height = H*dpr; c.style.width = W+"px"; c.style.height = H+"px"; }
+      g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+      var p = calm ? 1 : clamp((now - start)/1600, 0, 1), sz = cell*.74;
+      ob.P.forEach(function(q){
+        var m = smooth((p - q.d*.6 - q.k*.08)/.5), x = q.sx + (q.hx - q.sx)*m, y = q.sy + (q.hy - q.sy)*m;
+        g.fillStyle = col(q.hy, .25 + .75*m); var z = sz*(.55 + .45*m);
+        g.fillRect(x*cell + (cell - z)/2, y*cell + (cell - z)/2, z, z);
+      });
+      if(p < 1) rq = requestAnimationFrame(draw);
+    }
+    function play(){ start = performance.now(); if(!rq) rq = requestAnimationFrame(draw); }
+    new MutationObserver(function(){ if(card.classList.contains("on")) play(); }).observe(card, {attributes:true, attributeFilter:["class"]});
+    if("IntersectionObserver" in window){ var seen = false; new IntersectionObserver(function(es){ if(es[0].isIntersecting && !seen && card.classList.contains("on")){ seen = true; play(); } }, {threshold:.3}).observe(vis); }
+    addEventListener("resize", function(){ if(!rq) rq = requestAnimationFrame(draw); });
+    play();
+  });
+})();
 
 window.NOETIS_SVX = { open: function(id, x, y){ var k = typeof id === "number" ? id : S.findIndex(function(s){ return s.id === id; }); if(k >= 0) open(k, x, y); } };
 })();
