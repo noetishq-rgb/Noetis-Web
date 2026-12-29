@@ -1,156 +1,230 @@
-/* NOETIS service experience: each service opens full screen and walks
-   through how it works, chapter by chapter. The visual on the left is a
-   pixel field that redraws itself into a new picture for every chapter. */
+/* NOETIS service journeys. Each service opens as its own scrolling page.
+   As you scroll "How it works", scattered pixels gather into one object,
+   piece by piece (one piece per step). Then the pieces close up, and the
+   finished object comes alive. Every object, line and picture is NOETIS's own. */
 (function(){
 "use strict";
 var root = document.getElementById("svx"); if(!root) return;
 var calm = document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
 var $ = function(id){ return document.getElementById(id); };
+var clamp = function(v,a,b){ return v < a ? a : v > b ? b : v; };
+var smooth = function(t){ t = clamp(t,0,1); return t*t*(3-2*t); };
 
 /* ---------- Content ---------- */
 var S = [
- {id:"strategy", name:"Brand Strategy", cta:"Discuss your brand", sel:"Brand Strategy",
-  ch:[["Understand","Start with the business, not the logo.","We learn your goals, your customers, your limits and what has already been tried, so the strategy fits the company you actually run.","eye"],
-      ["Investigate","Read the category like an outsider.","Competitors, audience conversations and the gaps between them. We look for what everyone in your space says, and what nobody does.","lens"],
-      ["Position","Find the place only you can own.","One clear position: who it’s for, why it matters and why you. Everything else is built on it.","target"],
-      ["Express","Give it a voice people remember.","Narrative, messaging, tone of voice and identity direction, so the brand sounds and looks like itself everywhere.","bubble"]],
-  gets:["Positioning and brand narrative","Audience and competitor landscape","Tone of voice and messaging framework","Identity direction"]},
- {id:"films", name:"Launch Films", cta:"Discuss your launch", sel:"Launch Films",
-  ch:[["Find the difference","Every launch needs one reason to care.","We pick apart what your product does and find the single angle the whole film can stand on.","spark"],
-      ["Build the idea","One concept for the whole launch.","An idea big enough for the film, the cut-downs and the posts around it, so the launch feels like one moment.","bulb"],
-      ["Write and board","Every shot agreed before we roll.","Script and storyboard, approved by you, so the shoot day holds no surprises.","frames"],
-      ["Shoot and release","A launch film, and a plan for where it lands.","The hero film, cut-downs for each platform and a release plan, so people actually see it. Shot on camera or made from scratch.","camera"]],
-  gets:["Launch concept and script","Storyboard and creative direction","Hero launch film","Platform cut-downs and release plan"]},
- {id:"ugc", name:"UGC Campaigns", cta:"Plan a campaign", sel:"UGC Campaigns",
-  ch:[["Map trust","Find the voices your audience already believes.","We map the creators and customers your audience listens to, not just the ones with the biggest numbers.","people"],
-      ["Shape the idea","Give people something worth joining.","A campaign idea creators want to make, and audiences want to be part of.","heart"],
-      ["Brief creators","A fixed message, in their own voice.","Clear briefs, coordination and production, so every piece stays on message without sounding scripted.","phone"],
-      ["Launch and learn","One campaign, read closely.","We publish to a plan, then review what earned attention, so the next campaign starts smarter.","bars"]],
-  gets:["Campaign concept and strategy","Creator shortlist with reasoning","Briefs, coordination and production","Publishing plan and campaign review"]},
- {id:"social", name:"Social & Content", cta:"Build your presence", sel:"Social & Content Strategy",
-  ch:[["Audit","See what’s working, and what’s noise.","A clear read of your channels: what people respond to, what they scroll past, and why.","audit"],
-      ["Choose pillars","Own a few things, not everything.","The handful of themes you’ll be known for, and the role each channel plays.","pillars"],
-      ["Design formats","Recognisable before they see the logo.","Repeatable formats, voice and creative direction, so your posts feel like yours at a glance.","feed"],
-      ["Run and review","A calendar that gets sharper every month.","Monthly calendars and reviews that keep the content consistent, and learning.","calendar"]],
-  gets:["Social audit","Content pillars and channel roles","Formats, voice and creative direction","Monthly calendars and reviews"]}
+ {id:"strategy", name:"Brand Strategy", sel:"Brand Strategy", cta:"Discuss your brand",
+  head:["Give your brand a reason to be ","remembered."], sub:"For businesses with a good product, and a brand that doesn’t yet say why it’s different.",
+  intro:["The making of a brand people ","can find."], obj:"lighthouse",
+  ch:[["Understand","Start with the business, not the logo.","We learn your goals, your customers, your limits and what has already been tried."],
+      ["Investigate","Read the category like an outsider.","Competitors, audience conversations and the gaps between them: what everyone says, and what nobody does."],
+      ["Position","Find the place only you can own.","One clear position: who it’s for, why it matters and why you."],
+      ["Express","Give it a voice people remember.","Narrative, messaging, tone of voice and identity direction, so it looks and sounds like itself everywhere."]],
+  end:["Now people know ","why you."], gets:["Positioning and brand narrative","Audience and competitor landscape","Tone of voice and messaging framework","Identity direction"]},
+ {id:"films", name:"Launch Films", sel:"Launch Films", cta:"Discuss your launch",
+  head:["Make your entrance ","impossible to ignore."], sub:"For founders launching a product, a company or a raise.",
+  intro:["The making of a launch ","worth watching."], obj:"projector",
+  ch:[["Find the difference","One reason to care.","We pick apart what your product does and find the single angle the whole film can stand on."],
+      ["Build the idea","One concept for the whole launch.","An idea big enough for the film, the cut-downs and the posts around it."],
+      ["Write and board","Every shot agreed before we roll.","Script and storyboard, approved by you, so the shoot day holds no surprises."],
+      ["Shoot and release","A film, and a plan for where it lands.","The hero film, cut-downs for each platform and a release plan. Shot on camera or made from scratch."]],
+  end:["Lights up. ","You’re on."], gets:["Launch concept and script","Storyboard and creative direction","Hero launch film","Platform cut-downs and release plan"]},
+ {id:"ugc", name:"UGC Campaigns", sel:"UGC Campaigns", cta:"Plan a campaign",
+  head:["Turn people into part of ","your brand story."], sub:"For brands that want people to hear about them from someone they already trust.",
+  intro:["The making of a campaign people ","join."], obj:"people",
+  ch:[["Map trust","Find the voices your audience believes.","Creators and customers your audience listens to, not just the biggest numbers."],
+      ["Shape the idea","Give people something worth saying.","A campaign idea creators want to make, and audiences want to be part of."],
+      ["Brief creators","A fixed message, in their own voice.","Clear briefs, coordination and production, so it stays on message without sounding scripted."],
+      ["Launch and learn","One campaign, read closely.","We publish to a plan, then review what earned attention, so the next one starts smarter."]],
+  end:["Now people are ","talking."], gets:["Campaign concept and strategy","Creator shortlist with reasoning","Briefs, coordination and production","Publishing plan and campaign review"]},
+ {id:"social", name:"Social & Content", sel:"Social & Content Strategy", cta:"Build your presence",
+  head:["Build a presence people ","recognise."], sub:"For businesses posting regularly, without a clear identity or direction.",
+  intro:["The making of a feed with a ","point of view."], obj:"phone",
+  ch:[["Audit","See what’s working, and what’s noise.","A clear read of your channels: what people respond to, what they scroll past, and why."],
+      ["Choose pillars","Own a few things, not everything.","The handful of themes you’ll be known for, and the role each channel plays."],
+      ["Design formats","Recognisable before the logo.","Repeatable formats, voice and creative direction, so your posts feel like yours at a glance."],
+      ["Run and review","Sharper every month.","Monthly calendars and reviews that keep the content consistent, and learning."]],
+  end:["Now they ","recognise you."], gets:["Social audit","Content pillars and channel roles","Formats, voice and creative direction","Monthly calendars and reviews"]}
 ];
 
-/* ---------- Pictures, drawn small and read back as pixels ---------- */
-var GW = 30, GH = 40, PX = 6, off = document.createElement("canvas"); off.width = GW*PX; off.height = GH*PX;
-var o = off.getContext("2d");
-var W = GW*PX, H = GH*PX;
-function ring(x,y,r,w){ o.lineWidth = w; o.beginPath(); o.arc(x,y,r,0,7); o.stroke(); }
+/* ---------- Objects: four parts each, drawn on a 220 x 300 board ---------- */
+var GW = 44, GH = 60, PX = 5, BW = GW*PX, BH = GH*PX;
+var off = document.createElement("canvas"); off.width = BW; off.height = BH; var o = off.getContext("2d");
+function rr(x,y,w,h,r){ o.beginPath(); if(o.roundRect) o.roundRect(x,y,w,h,r||0); else o.rect(x,y,w,h); o.fill(); }
 function dot(x,y,r){ o.beginPath(); o.arc(x,y,r,0,7); o.fill(); }
-function rr(x,y,w,h,r,fill){ o.beginPath(); o.roundRect ? o.roundRect(x,y,w,h,r) : o.rect(x,y,w,h); fill ? o.fill() : o.stroke(); }
-var PICS = {
-  eye:function(){ o.lineWidth = 14; o.beginPath(); o.moveTo(18,120); o.quadraticCurveTo(90,40,162,120); o.quadraticCurveTo(90,196,18,120); o.stroke(); dot(90,120,26); },
-  lens:function(){ ring(78,96,46,14); o.lineWidth = 20; o.beginPath(); o.moveTo(112,132); o.lineTo(156,196); o.stroke(); },
-  target:function(){ ring(90,120,72,10); ring(90,120,44,10); dot(90,120,18); },
-  bubble:function(){ rr(18,48,144,104,22,true); o.beginPath(); o.moveTo(50,148); o.lineTo(44,196); o.lineTo(92,148); o.fill(); o.globalCompositeOperation = "destination-out"; dot(56,100,9); dot(90,100,9); dot(124,100,9); o.globalCompositeOperation = "source-over"; },
-  spark:function(){ for(var y=0;y<5;y++) for(var x=0;x<4;x++) if(!(x===2&&y===2)) dot(30+x*40,40+y*40,5); rr(98,98,44,44,6,true); },
-  bulb:function(){ dot(90,90,50); rr(66,130,48,36,4,true); rr(70,172,40,10,3,true); rr(78,188,24,10,3,true); },
-  frames:function(){ o.lineWidth = 10; rr(24,20,132,58,6); rr(24,92,132,58,6); rr(24,164,132,58,6); o.beginPath(); o.moveTo(60,30); o.lineTo(60,68); o.stroke(); },
-  camera:function(){ rr(16,80,124,92,12,true); o.beginPath(); o.moveTo(140,104); o.lineTo(172,84); o.lineTo(172,168); o.lineTo(140,148); o.fill(); ring(52,58,22,10); ring(106,58,22,10); o.globalCompositeOperation = "destination-out"; dot(78,126,22); o.globalCompositeOperation = "source-over"; dot(78,126,10); },
-  people:function(){ [[46,92],[134,92],[90,70]].forEach(function(p, k){ dot(p[0],p[1],k===2?24:19); o.beginPath(); o.ellipse(p[0],p[1]+(k===2?74:64),k===2?40:32,k===2?36:30,0,Math.PI,0); o.fill(); }); },
-  heart:function(){ o.beginPath(); o.moveTo(90,196); o.bezierCurveTo(-40,110,30,20,90,78); o.bezierCurveTo(150,20,220,110,90,196); o.fill(); },
-  phone:function(){ rr(42,12,96,216,16,true); o.globalCompositeOperation = "destination-out"; rr(52,34,76,160,6,true); o.globalCompositeOperation = "source-over"; o.beginPath(); o.moveTo(78,90); o.lineTo(108,114); o.lineTo(78,138); o.fill(); },
-  bars:function(){ [[20,170],[62,130],[104,92],[146,40]].forEach(function(b){ rr(b[0],b[1],28,214-b[1],4,true); }); },
-  audit:function(){ for(var y=0;y<4;y++) for(var x=0;x<3;x++){ if((x+y*3)%4===1) { o.lineWidth = 5; rr(18+x*52,24+y*50,40,40,4); } else rr(18+x*52,24+y*50,40,40,4,true); } },
-  pillars:function(){ rr(14,26,152,16,3,true); [26,76,126].forEach(function(x){ rr(x,52,28,140,3,true); }); rr(14,200,152,16,3,true); },
-  feed:function(){ rr(34,10,112,220,16,true); o.globalCompositeOperation = "destination-out"; for(var y=0;y<3;y++) for(var x=0;x<3;x++) rr(44+x*32+2,40+y*32+2,28,28,2,true); o.globalCompositeOperation = "source-over"; dot(90,40+3*32+40,16); },
-  calendar:function(){ rr(14,36,152,180,12,true); o.globalCompositeOperation = "destination-out"; for(var y=0;y<4;y++) for(var x=0;x<5;x++) rr(24+x*28,84+y*30,20,20,3,true); o.globalCompositeOperation = "source-over"; rr(40,16,12,40,4,true); rr(128,16,12,40,4,true); },
-  noetis:function(){ ring(90,120,74,12); o.lineWidth = 12; o.beginPath(); o.moveTo(36,120); o.quadraticCurveTo(90,60,144,120); o.quadraticCurveTo(90,176,36,120); o.stroke(); dot(90,118,24); }
+function cut(fn){ o.globalCompositeOperation = "destination-out"; fn(); o.globalCompositeOperation = "source-over"; }
+function poly(pts){ o.beginPath(); o.moveTo(pts[0][0],pts[0][1]); for(var i=1;i<pts.length;i++) o.lineTo(pts[i][0],pts[i][1]); o.closePath(); o.fill(); }
+var OBJ = {
+  lighthouse:{ parts:[
+    function(){ rr(24,262,172,26,6); rr(92,236,36,26,4); },
+    function(){ poly([[84,112],[136,112],[156,262],[64,262]]); cut(function(){ poly([[70,170],[150,170],[152,184],[68,184]]); poly([[66,214],[154,214],[156,228],[64,228]]); }); },
+    function(){ rr(66,102,88,10,3); rr(78,62,64,40,4); cut(function(){ rr(88,70,44,24,3); }); },
+    function(){ poly([[70,62],[110,26],[150,62]]); dot(110,20,7); }],
+    split:[0,10,18,26], light:[110,82] },
+  projector:{ parts:[
+    function(){ rr(152,142,48,46,6); rr(196,136,12,58,3); },
+    function(){ rr(34,128,122,74,10); cut(function(){ rr(48,140,24,10,3); }); },
+    function(){ o.beginPath(); o.arc(70,90,32,0,7); o.arc(70,90,9,0,7,true); o.fill("evenodd"); o.beginPath(); o.arc(132,90,32,0,7); o.arc(132,90,9,0,7,true); o.fill("evenodd"); cut(function(){ [70,132].forEach(function(cx){ for(var a=0;a<3;a++){ var an = a*2.094 - 1.57; dot(cx + Math.cos(an)*20, 90 + Math.sin(an)*20, 7.5); } }); }); },
+    function(){ o.lineWidth = 10; o.lineCap = "round"; o.strokeStyle = "#fff"; o.beginPath(); o.moveTo(95,204); o.lineTo(54,286); o.moveTo(95,204); o.lineTo(95,288); o.moveTo(95,204); o.lineTo(136,286); o.stroke(); }],
+    split:[22,0,-14,16], light:[208,165] },
+  people:{ parts:[
+    function(){ dot(110,156,24); o.beginPath(); o.ellipse(110,250,46,56,0,Math.PI,0); o.fill(); },
+    function(){ rr(118,34,92,58,16); poly([[130,88],[124,116],[156,88]]); cut(function(){ dot(144,63,6); dot(164,63,6); dot(184,63,6); }); },
+    function(){ dot(40,182,18); o.beginPath(); o.ellipse(40,256,34,44,0,Math.PI,0); o.fill(); dot(180,182,18); o.beginPath(); o.ellipse(180,256,34,44,0,Math.PI,0); o.fill(); },
+    function(){ rr(6,262,208,12,4); }],
+    split:[0,-14,0,14], light:[164,62] },
+  phone:{ parts:[
+    function(){ rr(46,16,128,270,20); cut(function(){ rr(56,30,108,242,12); }); },
+    function(){ dot(82,58,13); rr(102,50,52,8,3); rr(102,64,34,6,3); },
+    function(){ for(var y=0;y<3;y++) for(var x=0;x<3;x++) rr(62+x*33, 92+y*33, 29,29,3); },
+    function(){ rr(62,200,95,40,5); cut(function(){ poly([[100,208],[100,232],[122,220]]); }); rr(74,252,72,8,4); }],
+    split:[0,-10,0,10], light:[150,200] }
 };
-function sample(name){
-  o.clearRect(0,0,W,H); o.fillStyle = o.strokeStyle = "#fff"; o.lineCap = "round"; o.lineJoin = "round";
-  o.save(); o.translate(0, (H-240)/2); PICS[name](); o.restore();
-  var d = o.getImageData(0,0,W,H).data, out = new Float32Array(GW*GH);
-  for(var gy=0;gy<GH;gy++) for(var gx=0;gx<GW;gx++){ var a = 0;
-    for(var y=0;y<PX;y+=2) for(var x=0;x<PX;x+=2) a += d[((gy*PX+y)*W + gx*PX+x)*4+3];
-    out[gy*GW+gx] = a/(9*255) > .42 ? 1 : 0; }
-  return out;
+var built = {};
+function build(name){
+  if(built[name]) return built[name];
+  var def = OBJ[name], owner = new Int8Array(GW*GH).fill(-1);
+  def.parts.forEach(function(draw, k){
+    o.clearRect(0,0,BW,BH); o.fillStyle = "#fff"; draw();
+    var d = o.getImageData(0,0,BW,BH).data;
+    for(var gy=0;gy<GH;gy++) for(var gx=0;gx<GW;gx++){ var i = gy*GW+gx; if(owner[i] >= 0) continue; var a = 0;
+      for(var y=0;y<PX;y+=2) for(var x=0;x<PX;x+=2) a += d[((gy*PX+y)*BW + gx*PX+x)*4+3];
+      if(a/(9*255) > .45) owner[i] = k; }
+  });
+  var P = [], seed = 7; function rnd(){ seed = (seed*16807) % 2147483647; return (seed-1)/2147483646; }
+  for(var i=0;i<owner.length;i++) if(owner[i] >= 0){
+    var a = rnd()*6.283, r = 8 + rnd()*26;
+    P.push({k:owner[i], hx:i%GW, hy:Math.floor(i/GW), sx:GW/2 + Math.cos(a)*r, sy:GH*.5 + Math.sin(a)*r*1.1, d:rnd()*.45, ph:rnd()*6.28});
+  }
+  return (built[name] = {P:P, split:def.split, light:def.light});
 }
-var cache = {}; function pic(n){ return cache[n] || (cache[n] = sample(n)); }
 
-/* ---------- Pixel field ---------- */
-var cv = $("svxCv"), ctx = cv.getContext("2d"), bg = $("svxBg"), bctx = bg.getContext("2d");
-var cur = new Float32Array(GW*GH), tgt = new Float32Array(GW*GH), delay = new Float32Array(GW*GH), t0 = 0, raf = 0, ptr = {x:-1,y:-1};
-function setPic(name){
-  var p = pic(name), now = performance.now(), dir = Math.random() < .5;
-  for(var i=0;i<p.length;i++){ var gy = Math.floor(i/GW), gx = i%GW; tgt[i] = p[i]; delay[i] = now + (dir ? gy : GH-gy)*14 + Math.random()*160; }
-  if(calm) cur.set(tgt);
-  run();
+/* ---------- Page ---------- */
+var scroller = $("svxScroll"), tabs = $("svxTabs");
+tabs.innerHTML = S.map(function(s, k){ return '<button type="button" role="tab" data-s="'+k+'">'+s.name+'</button>'; }).join("");
+var si = 0, lastFocus = null, cv, ctx, sec, steps, bar, bgc, finT = 0;
+function em(a){ return a[0]+'<em>'+a[1]+'</em>'; }
+function render(){
+  var s = S[si];
+  scroller.innerHTML =
+    '<section class="sv-hero"><canvas class="sv-hero-bg" id="svBg" aria-hidden="true"></canvas><div class="sv-hero-in">'
+    + '<p class="sv-k">0'+(si+1)+' · '+s.name+'</p><h2 class="sv-t" id="svxH">'+em(s.head)+'</h2><p class="sv-sub">'+s.sub+'</p>'
+    + '<div class="sv-ctas"><button type="button" class="btn" data-how>How it works <span aria-hidden="true">↓</span></button><button type="button" class="btn-line" data-book>'+s.cta+'</button></div></div></section>'
+    + '<section class="sv-fx" id="svFx"><div class="sv-stage"><div class="sv-art"><canvas id="svCv" aria-hidden="true"></canvas><div class="sv-bar" id="svBar"><i></i></div></div><div class="sv-steps" id="svSteps">'
+    + '<div class="sv-step" data-r="0,.12"><p class="sv-k">How it works</p><h3 class="sv-h">'+em(s.intro)+'</h3></div>'
+    + s.ch.map(function(c, k){ var a = .12 + k*.15; return '<div class="sv-step" data-r="'+a.toFixed(2)+','+(a+.15).toFixed(2)+'"><p class="sv-k">0'+(k+1)+' · '+c[0]+'</p><h3 class="sv-h3">'+c[1]+'</h3><p class="sv-p">'+c[2]+'</p></div>'; }).join("")
+    + '<div class="sv-step" data-r=".72,.84"><h3 class="sv-h">Put them <em>together.</em></h3></div>'
+    + '<div class="sv-step" data-r=".84,1.01"><h3 class="sv-h">'+em(s.end)+'</h3></div>'
+    + '</div></div></section>'
+    + '<section class="sv-get"><div><p class="sv-k">What you get</p><h3 class="sv-h">'+s.name+', <em>end to end.</em></h3><p class="sv-p">Every engagement is scoped to your brand, in writing, before anything starts.</p></div>'
+    + '<div><ul>'+s.gets.map(function(g){ return '<li>'+g+'</li>'; }).join("")+'</ul><div class="sv-ctas"><button type="button" class="btn" data-book>'+s.cta+' <span aria-hidden="true">→</span></button><button type="button" class="btn-line" data-next>Next: '+S[(si+1)%S.length].name+'</button></div></div></section>';
+  cv = $("svCv"); ctx = cv.getContext("2d"); sec = $("svFx"); bar = $("svBar"); bgc = $("svBg");
+  steps = Array.prototype.slice.call(document.querySelectorAll("#svSteps .sv-step")).map(function(el){ var r = el.dataset.r.split(","); return {el:el, a:+r[0], b:+r[1]}; });
+  Array.prototype.forEach.call(tabs.children, function(b, k){ b.classList.toggle("on", k === si); b.setAttribute("aria-selected", k === si); });
+  scroller.scrollTop = 0; size(); drawBg(); onScroll();
 }
 function size(){
-  var r = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio||1);
-  var cell = Math.max(5, Math.floor(Math.min(r.width/GW, r.height/GH))), w = cell*GW, h = cell*GH;
-  cv.width = w*dpr; cv.height = h*dpr; cv.style.width = w+"px"; cv.style.height = h+"px"; cv.cell = cell; ctx.setTransform(dpr,0,0,dpr,0,0);
-  bg.width = 60; bg.height = 80;
+  if(!cv) return; var box = cv.parentNode.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1);
+  var cell = Math.max(4, Math.floor(Math.min(box.width/GW, (box.height-30)/GH)));
+  cv.width = cell*GW*dpr; cv.height = cell*GH*dpr; cv.style.width = cell*GW+"px"; cv.style.height = cell*GH+"px"; cv.cell = cell; ctx.setTransform(dpr,0,0,dpr,0,0);
 }
-function col(gy, a){ var k = gy/(GH-1); var r = Math.round(207 + (246-207)*k), g = Math.round(92 + (231-92)*k), b = Math.round(71 + (193-71)*k); return "rgba("+r+","+g+","+b+","+a.toFixed(3)+")"; }
-function frame(now){
-  raf = 0; var cell = cv.cell, busy = false, s = cell*.74, pad = (cell-s)/2;
-  ctx.clearRect(0,0,cell*GW,cell*GH); bctx.clearRect(0,0,60,80);
-  for(var i=0;i<cur.length;i++){
-    if(now >= delay[i]){ var d = tgt[i]-cur[i]; if(Math.abs(d) > .01){ cur[i] += d*.16; busy = true; } else cur[i] = tgt[i]; } else busy = true;
-    var gy = Math.floor(i/GW), gx = i%GW, v = cur[i];
-    var near = ptr.x >= 0 ? Math.max(0, 1 - Math.hypot(gx*cell - ptr.x, gy*cell - ptr.y)/(cell*5)) : 0;
-    if(v > .02){
-      var flick = calm ? 1 : .86 + .14*Math.sin(now/420 + i*1.7);
-      ctx.fillStyle = col(gy, Math.min(1, v*flick + near*.3));
-      var sz = s*(.55 + .45*v) + near*cell*.12;
-      ctx.fillRect(gx*cell + (cell-sz)/2, gy*cell + (cell-sz)/2, sz, sz);
-      bctx.fillStyle = col(gy, v*.9); bctx.fillRect(gx*2, gy*2, 2, 2);
-    } else if(near > 0){ ctx.fillStyle = "rgba(246,231,193,"+(near*.18).toFixed(3)+")"; ctx.fillRect(gx*cell+pad*1.6, gy*cell+pad*1.6, s*.5, s*.5); }
-  }
-  if(busy || (!calm && root.classList.contains("open"))) raf = requestAnimationFrame(frame);
+function col(gy, a){ var k = gy/(GH-1); return "rgba("+Math.round(207+39*k)+","+Math.round(92+139*k)+","+Math.round(71+122*k)+","+a.toFixed(3)+")"; }
+function drawBg(){ /* a large, faint, finished object behind the hero */
+  var ob = build(S[si].obj), c = bgc.getContext("2d"); bgc.width = GW; bgc.height = GH;
+  ob.P.forEach(function(q){ c.fillStyle = col(q.hy, 1); c.fillRect(q.hx, q.hy, 1, 1); });
 }
-function run(){ if(!raf) raf = requestAnimationFrame(frame); }
-cv.addEventListener("pointermove", function(e){ var r = cv.getBoundingClientRect(); ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top; run(); });
-cv.addEventListener("pointerleave", function(){ ptr.x = -1; });
 
-/* ---------- Chapters ---------- */
-var si = 0, ci = 0, lock = 0, lastFocus = null;
-var kEl = $("svxK"), hEl = $("svxH"), pEl = $("svxP"), xEl = $("svxX"), txt = $("svxTxt"), prog = $("svxProg"), tabs = $("svxTabs");
-tabs.innerHTML = S.map(function(s, k){ return '<button type="button" role="tab" data-s="'+k+'">'+s.name+'</button>'; }).join("");
-function chapters(){ return S[si].ch.length + 1; }
-function render(){
-  var s = S[si], n = chapters(), last = ci === n-1;
-  txt.classList.remove("in"); void txt.offsetWidth;
-  if(!last){ var c = s.ch[ci]; kEl.textContent = "0"+(ci+1)+" · "+c[0]; hEl.textContent = c[1]; pEl.textContent = c[2]; xEl.innerHTML = ""; setPic(c[3]); }
-  else { kEl.textContent = "0"+n+" · What you get"; hEl.textContent = s.name+", end to end."; pEl.textContent = "Here is what you walk away with. Every engagement is scoped to your brand before anything starts.";
-    xEl.innerHTML = '<ul>'+s.gets.map(function(g){ return '<li>'+g+'</li>'; }).join("")+'</ul><div class="svx-acts"><button type="button" class="btn js-cta" data-book>'+s.cta+' <span aria-hidden="true">→</span></button><button type="button" class="btn-line" data-next-svc>Next service: '+S[(si+1)%S.length].name+'</button></div>';
-    setPic("noetis"); }
-  txt.classList.add("in");
-  prog.innerHTML = Array.apply(null, Array(n)).map(function(_, k){ return '<button type="button" aria-label="Chapter '+(k+1)+'" data-c="'+k+'" class="'+(k < ci ? 'done' : k === ci ? 'on' : '')+'"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></button>'; }).join("");
-  Array.prototype.forEach.call(tabs.children, function(b, k){ b.classList.toggle("on", k === si); b.setAttribute("aria-selected", k === si); });
-  $("svxPrev").disabled = ci === 0; $("svxNext").disabled = last;
+/* progress of the scroll through "How it works" */
+var prog = 0;
+function onScroll(){
+  if(!sec) return;
+  var top = sec.offsetTop, span = sec.offsetHeight - scroller.clientHeight;
+  prog = clamp((scroller.scrollTop - top)/span, 0, 1);
+  steps.forEach(function(s){ s.el.classList.toggle("on", prog >= s.a && prog < s.b); });
+  bar.firstChild.style.transform = "scaleX("+prog.toFixed(3)+")";
+  if(prog < .84) finT = 0;
+  run();
 }
-function go(d){ var n = chapters(), to = Math.max(0, Math.min(n-1, ci+d)); if(to === ci) return; ci = to; render(); }
+scroller.addEventListener("scroll", onScroll, {passive:true});
+
+/* ---------- Drawing ---------- */
+var raf = 0;
+function run(){ if(!raf && !root.hidden) raf = requestAnimationFrame(frame); }
+function frame(now){
+  raf = 0; if(!cv || root.hidden) return;
+  var ob = build(S[si].obj), cell = cv.cell, W = cell*GW, H = cell*GH, t = now/1000, s = cell*.76;
+  ctx.clearRect(0,0,W,H);
+  var together = smooth((prog - .72)/.1), fin = prog >= .84, k, i;
+  if(fin && !finT) finT = now;
+  var ft = fin ? (now - finT)/1000 : 0;
+  /* finale light, under the pixels */
+  if(fin) finale(ob, cell, W, H, ft, t, true);
+  for(i=0;i<ob.P.length;i++){
+    var q = ob.P[i]; k = q.k;
+    var a = smooth((prog - (.12 + k*.15))/.11);              /* this part's own step */
+    var m = calm ? (a > 0 ? 1 : 0) : smooth((a - q.d)/(1 - .45));
+    if(a <= 0) continue;
+    var gap = ob.split[k]*(1 - together)*.2;                  /* parts float apart until "together" */
+    var jx = calm ? 0 : Math.sin(t*1.3 + q.ph)*.35*(1-m), jy = calm ? 0 : Math.cos(t*1.1 + q.ph)*.35*(1-m);
+    var x = q.sx + (q.hx - q.sx)*m + jx, y = q.sy + (q.hy + gap - q.sy)*m + jy;
+    if(fin && !calm){ var on2 = smooth(ft/1.2), ob2 = S[si].obj;   /* the finished object moves */
+      if(ob2 === "people"){ if(k === 1) y += Math.sin(t*2.2)*.9*on2; else if(k !== 3) y -= Math.abs(Math.sin(t*3 + (q.hx < 15 ? 0 : q.hx > 29 ? 2.1 : 1)))*1.1*on2; }
+      if(ob2 === "phone" && k === 2){ y -= ((t*4) % 6.6)*on2; if(y < 18) y += 19.8; }
+      if(ob2 === "lighthouse" && k === 2) alpha = Math.min(1, alpha*(.7 + .3*Math.sin(t*4)));
+      if(ob2 === "projector" && k === 2){ var cx0 = q.hx < 20 ? 14 : 26.4, cy0 = 18, an = t*1.6*on2, dx = x - cx0, dy = y - cy0; x = cx0 + dx*Math.cos(an) - dy*Math.sin(an); y = cy0 + dx*Math.sin(an) + dy*Math.cos(an); }
+    }
+    var alpha = Math.min(1, a*3)*(.35 + .65*m);
+    if(fin && !calm) alpha *= .9 + .1*Math.sin(t*3 + q.ph);
+    ctx.fillStyle = col(q.hy, alpha);
+    var sz = s*(.6 + .4*m);
+    ctx.fillRect(x*cell + (cell - sz)/2, y*cell + (cell - sz)/2, sz, sz);
+  }
+  if(fin) finale(ob, cell, W, H, ft, t, false);
+  if(!calm && (prog > 0 && prog < 1 || fin)) raf = requestAnimationFrame(frame);
+}
+/* Each object comes alive its own way. */
+function finale(ob, cell, W, H, ft, t, under){
+  var L = ob.light, lx = L[0]/PX*cell, ly = L[1]/PX*cell, on = smooth(ft/1.2), obj = S[si].obj, sq = cell*.6;
+  if(obj === "lighthouse" && under){
+    var sw = Math.sin(t*.9)*.5;
+    [-1,1].forEach(function(dir){ var g = ctx.createLinearGradient(lx,ly,lx+dir*W*.6,ly); g.addColorStop(0,"rgba(246,231,193,"+(.42*on)+")"); g.addColorStop(1,"rgba(246,231,193,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(lx,ly); ctx.lineTo(lx+dir*W*.7, ly-H*(.08+.05*sw*dir)); ctx.lineTo(lx+dir*W*.7, ly+H*(.08-.05*sw*dir)); ctx.fill(); });
+  }
+  if(obj === "projector" && under){
+    var g2 = ctx.createLinearGradient(lx,ly,W,ly); g2.addColorStop(0,"rgba(246,231,193,"+(.5*on)+")"); g2.addColorStop(1,"rgba(246,231,193,"+(.06*on)+")");
+    ctx.fillStyle = g2; ctx.beginPath(); ctx.moveTo(lx,ly-cell); ctx.lineTo(W,ly-H*.2); ctx.lineTo(W,ly+H*.2); ctx.lineTo(lx,ly+cell); ctx.fill();
+  }
+  if(under || calm) return;
+  /* pixels that rise from the object: attention, sparks, hearts, likes */
+  var n = obj === "lighthouse" ? 0 : 22;
+  for(var j=0;j<n;j++){
+    var life = ((ft*.45 + j/n) % 1), sx = lx + Math.sin(j*12.9)*cell*6, sy = ly - life*H*.55;
+    if(obj === "projector"){ sx = lx + life*(W - lx); sy = ly + Math.sin(j*7.1)*H*.16*life; }
+    ctx.fillStyle = j % 3 ? "rgba(246,231,193,"+((1-life)*on).toFixed(3)+")" : "rgba(207,92,71,"+((1-life)*on).toFixed(3)+")";
+    if(obj === "people" && j % 2 === 0){ heart(sx, sy, cell*.5, (1-life)*on); continue; }
+    ctx.fillRect(sx, sy, sq, sq);
+  }
+}
+function heart(x, y, c, a){ ctx.fillStyle = "rgba(207,92,71,"+a.toFixed(3)+")"; [[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[2,3]].forEach(function(p){ ctx.fillRect(x + p[0]*c, y + p[1]*c, c*.86, c*.86); }); }
+
+/* ---------- Open, close, actions ---------- */
 function open(k, x, y){
-  si = k; ci = 0; lastFocus = document.activeElement; size();
+  si = k; lastFocus = document.activeElement;
   root.style.setProperty("--cx", (x != null ? x : innerWidth/2)+"px"); root.style.setProperty("--cy", (y != null ? y : innerHeight/2)+"px");
-  root.hidden = false; document.body.style.overflow = "hidden";
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add("open"); render(); }); });
+  root.hidden = false; document.body.style.overflow = "hidden"; render();
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add("open"); size(); run(); }); });
   $("svxClose").focus({preventScroll:true});
 }
 function close(){ root.classList.remove("open"); document.body.style.overflow = ""; setTimeout(function(){ root.hidden = true; }, calm ? 0 : 650); if(lastFocus) lastFocus.focus({preventScroll:true}); }
 function book(){ var sel = $("f-svc"); if(sel){ sel.value = S[si].sel; sel.dispatchEvent(new Event("change")); } close(); setTimeout(function(){ var t = $("talk"); if(t) scrollTo({top: t.getBoundingClientRect().top + scrollY - 70, behavior: calm ? "auto" : "smooth"}); }, 120); }
-
 root.addEventListener("click", function(e){
   var b;
-  if((b = e.target.closest("[data-s]"))){ si = +b.dataset.s; ci = 0; render(); return; }
-  if((b = e.target.closest("[data-c]"))){ ci = +b.dataset.c; render(); return; }
+  if((b = e.target.closest("[data-s]"))){ si = +b.dataset.s; render(); return; }
   if(e.target.closest("[data-book]") || e.target.closest("#svxBook")){ book(); return; }
-  if(e.target.closest("[data-next-svc]")){ si = (si+1)%S.length; ci = 0; render(); return; }
+  if(e.target.closest("[data-next]")){ si = (si+1)%S.length; render(); return; }
+  if(e.target.closest("[data-how]")){ scroller.scrollTo({top: sec.offsetTop, behavior: calm ? "auto" : "smooth"}); }
 });
 $("svxClose").addEventListener("click", close);
-$("svxPrev").addEventListener("click", function(){ go(-1); });
-$("svxNext").addEventListener("click", function(){ go(1); });
-root.addEventListener("wheel", function(e){ e.preventDefault(); var now = Date.now(); if(now < lock || Math.abs(e.deltaY) < 8) return; lock = now + 850; go(e.deltaY > 0 ? 1 : -1); }, {passive:false});
-var ty = null; root.addEventListener("touchstart", function(e){ ty = e.touches[0].clientY; }, {passive:true});
-root.addEventListener("touchend", function(e){ if(ty == null) return; var d = ty - e.changedTouches[0].clientY; if(Math.abs(d) > 50 && !e.target.closest(".svx-tabs")) go(d > 0 ? 1 : -1); ty = null; }, {passive:true});
-document.addEventListener("keydown", function(e){ if(root.hidden) return; if(e.key === "Escape") close(); if(e.key === "ArrowDown" || e.key === "ArrowRight" || e.key === "PageDown") { e.preventDefault(); go(1); } if(e.key === "ArrowUp" || e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); } });
+document.addEventListener("keydown", function(e){ if(!root.hidden && e.key === "Escape") close(); });
 addEventListener("resize", function(){ if(!root.hidden){ size(); run(); } });
 
 window.NOETIS_SVX = { open: function(id, x, y){ var k = typeof id === "number" ? id : S.findIndex(function(s){ return s.id === id; }); if(k >= 0) open(k, x, y); } };

@@ -227,25 +227,12 @@
 
 <!-- A service, full screen: how it works, chapter by chapter -->
 <div class="svx" id="svx" role="dialog" aria-modal="true" aria-labelledby="svxH" hidden>
-  <canvas class="svx-bg" id="svxBg" aria-hidden="true"></canvas>
   <div class="svx-top">
     <img class="svx-logo" src="assets/noetis-wordmark-butter.png" alt="NOETIS" width="2400" height="349">
     <div class="svx-tabs" id="svxTabs" role="tablist" aria-label="Services"></div>
-    <div class="svx-tr"><button type="button" class="nav-cta js-cta" id="svxBook">Book a call</button><button type="button" class="svx-close" id="svxClose">Close</button></div>
+    <div class="svx-tr"><button type="button" class="nav-cta" id="svxBook">Book a call</button><button type="button" class="svx-close" id="svxClose">Close <span aria-hidden="true">×</span></button></div>
   </div>
-  <div class="svx-body">
-    <div class="svx-art"><canvas id="svxCv" aria-hidden="true"></canvas></div>
-    <div class="svx-txt" id="svxTxt" aria-live="polite">
-      <p class="svx-k" id="svxK"></p>
-      <h2 class="svx-h" id="svxH"></h2>
-      <p class="svx-p" id="svxP"></p>
-      <div class="svx-x" id="svxX"></div>
-    </div>
-  </div>
-  <div class="svx-foot">
-    <div class="svx-prog" id="svxProg"></div>
-    <div class="svx-nav"><span>Scroll, swipe or use the arrow keys</span><button type="button" id="svxPrev" aria-label="Previous chapter">↑</button><button type="button" id="svxNext" aria-label="Next chapter">↓</button></div>
-  </div>
+  <div class="svx-scroll" id="svxScroll"></div>
 </div>
 
 <!-- Booking -->
