@@ -151,7 +151,7 @@ em{font-style:italic;color:var(--brick-tx)}
 .sc-full span{font-style:italic;color:var(--b45)}
 .sc-7{flex-direction:column;align-items:center;justify-content:flex-end}
 .about{padding:20vh var(--m)}
-.about h2{margin-top:26px;font:400 clamp(54px,7vw,130px)/.95 var(--serif);letter-spacing:-.03em;max-width:none}
+.about h2{margin-top:26px;font:400 clamp(38px,4.4vw,76px)/1.02 var(--serif);letter-spacing:-.03em;max-width:none}
 .about h2 em{display:block}
 .about-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:clamp(50px,6vw,90px);border-top:1px solid var(--line)}
 .about-cols p{margin:0;padding-top:22px;font:400 clamp(20px,1.7vw,26px)/1.3 var(--serif);color:var(--b70)}
