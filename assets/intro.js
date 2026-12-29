@@ -1,110 +1,79 @@
-/* NOETIS opening: a particle eye assembles out of the dark, opens, and the view
-   dives through its pupil into the site. About 3.5 seconds, once per visit,
-   skippable with a click, a key or a scroll. Brand colours only. */
+/* NOETIS opening, scroll-driven. The visitor is in control: the eye rests
+   closed (as in the logo); scrolling lifts the lids, the iris grows, and
+   scrolling on dives through the pupil into the homepage. Scroll back and it
+   closes again. Brand colours only: butter #F6E7C1, brick #A33A2A, black #050505. */
 (function(){
 "use strict";
-var el = document.getElementById("intro"); if(!el) return;
-var root = document.documentElement;
-if(root.classList.contains("no-intro")){ el.remove(); return; }
-try{ sessionStorage.setItem("noetis-intro", "1"); }catch(e){}
-var cv = el.querySelector("canvas"), ctx = cv.getContext("2d");
-var W, H, dpr, R, done = false, t0 = 0;
-var BUT = [246,231,193], BRK = [207,92,71], DEEP = [163,58,42];
+var sec = document.getElementById("intro"); if(!sec) return;
+var cv = sec.querySelector("canvas"), ctx = cv.getContext("2d"), hint = sec.querySelector(".intro-hint");
+var calm = document.documentElement.classList.contains("calm") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+var BUT = "246,231,193", BRK = "163,58,42", W, H, dpr, R, p = 0, shown = 0, raf = 0, vis = true;
 function rnd(s){ return function(){ s = (s*16807) % 2147483647; return (s-1)/2147483646; }; }
-var r = rnd(29);
-function ease(t){ t = t < 0 ? 0 : t > 1 ? 1 : t; return t*t*(3-2*t); }
-function out(t){ t = t < 0 ? 0 : t > 1 ? 1 : t; return 1 - Math.pow(1-t, 3); }
-function inExp(t){ t = t < 0 ? 0 : t > 1 ? 1 : t; return t === 0 ? 0 : Math.pow(2, 10*t - 10); }
+var r = rnd(29), small = matchMedia("(max-width:600px)").matches;
+function cl(t){ return t < 0 ? 0 : t > 1 ? 1 : t; }
+function ease(t){ t = cl(t); return t*t*(3-2*t); }
+function out(t){ t = cl(t); return 1 - Math.pow(1-t, 3); }
+function inExp(t){ t = cl(t); return t === 0 ? 0 : Math.pow(2, 10*t - 10); }
+function col(c, a){ return "rgba("+c+","+cl(a).toFixed(3)+")"; }
 
-/* the eye's parts, in units of R (iris radius) */
-var fibres = [], sclera = [], lashes = [], sparks = [];
-var small = matchMedia("(max-width:600px)").matches;
-for(var i=0;i<(small ? 520 : 900);i++){ var a = r()*6.2832; fibres.push({a:a, r0:.34 + r()*.06, len:.45 + r()*.55, w:.6 + r()*1.2, d:r()*.35, c:r()}); }
-for(i=0;i<(small ? 900 : 1700);i++){
-  var x = (r()*2-1)*2.6, y = (r()*2-1)*1.15, lid = 1.15*(1 - Math.pow(Math.abs(x)/2.6, 2.2));
-  if(Math.abs(y) > lid || Math.hypot(x,y) < 1.02){ i--; continue; }
-  sclera.push({x:x, y:y, s:.6 + r()*1.8, d:r(), ox:(r()*2-1)*4, oy:(r()*2-1)*4, rose:r() < .18});
-}
-for(i=0;i<(small ? 70 : 120);i++){
-  var u = r()*2-1, up = r() < .62, lx = u*2.55, ly = (up ? -1 : 1)*1.15*(1 - Math.pow(Math.abs(lx)/2.6, 2.2));
-  var ang = Math.atan2(ly*1.4, lx*.55) + (r()-.5)*.25;
-  lashes.push({x:lx, y:ly, a:ang, len:(up ? .55 : .3) + r()*(up ? .7 : .3), d:r()*.4});
-}
-for(i=0;i<60;i++) sparks.push({a:r()*6.2832, v:.6 + r()*1.8, s:r()*1.6 + .4, d:r()});
+/* parts, in units of R (iris radius); the eye is 2.6R wide each side, 1.15R tall when open */
+var EW = 2.6, EH = 1.15;
+function lid(x){ return EH*(1 - Math.pow(Math.abs(x)/EW, 2.2)); }
+var fibres = [], sclera = [], lashes = [];
+for(var i=0;i<(small ? 420 : 760);i++) fibres.push({a:r()*6.2832, r0:.33 + r()*.05, len:.35 + r()*.65, w:.6 + r()*1.1, d:r()*.5, brick:r() < .62});
+for(i=0;i<(small ? 700 : 1400);i++){ var x = (r()*2-1)*EW, y = (r()*2-1)*EH; if(Math.abs(y) > lid(x) || Math.hypot(x,y) < 1.05){ i--; continue; } sclera.push({x:x, y:y, s:.8 + r()*1.4, d:r(), brick:r() < .12}); }
+for(i=0;i<(small ? 26 : 34);i++){ var u = (i + .5)/(small ? 26 : 34)*2 - 1; lashes.push({u:u*.88, len:.32 + .28*(1 - Math.abs(u)) + r()*.08}); }
 
-function size(){ dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W*dpr; cv.height = H*dpr; R = Math.min(W/6.4, H/3.6); }
-size(); addEventListener("resize", size);
-function rgba(c, a){ return "rgba("+c[0]+","+c[1]+","+c[2]+","+(a < 0 ? 0 : a > 1 ? 1 : a).toFixed(3)+")"; }
+function size(){ dpr = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight; cv.width = W*dpr; cv.height = H*dpr; R = Math.min(W/6.6, H/3.8); }
+size(); addEventListener("resize", function(){ size(); kick(); });
 
-/* timeline (seconds) */
-var T_RING = .5, T_IRIS = 1.5, T_EYE = 2.1, T_HOLD = 2.55, T_DIVE = 3.45;
-function frame(now){
-  if(done) return;
-  if(!t0) t0 = now; var t = (now - t0)/1000;
-  ctx.setTransform(dpr,0,0,dpr,0,0);
-  ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = "#050505"; ctx.fillRect(0,0,W,H);
-  var cx = W/2, cy = H/2;
-  /* the dive: everything scales up around the pupil */
-  var dive = inExp((t - T_HOLD)/(T_DIVE - T_HOLD)), z = 1 + dive*60;
-  ctx.translate(cx, cy); ctx.scale(z, z);
-  ctx.globalCompositeOperation = "lighter";
-  var ringP = out(t/T_RING), irisP = ease((t - T_RING*.6)/(T_IRIS - T_RING*.6)), eyeP = ease((t - 1.0)/(T_EYE - 1.0));
-  var breathe = 1 + .02*Math.sin(t*5);
-  /* sclera: points stream in and settle into the almond */
-  sclera.forEach(function(p){
-    var k = ease((eyeP - p.d*.5)/.5); if(k <= 0) return;
-    var x = (p.ox + (p.x - p.ox)*k)*R, y = (p.oy + (p.y - p.oy)*k)*R;
-    var near = Math.max(0, 1 - (Math.hypot(p.x, p.y) - 1)/1.6), c = p.rose ? BRK : BUT; ctx.fillStyle = rgba(c, k*(p.rose ? .6 : .3 + .45*near));
-    var s = p.s*(p.rose ? 1.6 : 1); ctx.fillRect(x - s/2, y - s/2, s, s);
-  });
-  /* the lids: two lines of light that draw the almond */
-  var lidK = ease((eyeP - .05)/.6);
-  if(lidK > 0){ ctx.fillStyle = rgba(BUT, .85*lidK);
-    for(var q=0;q<=180;q++){ var u = q/180, x = (u*2-1)*2.6, yy = 1.15*(1 - Math.pow(Math.abs(x)/2.6, 2.2)); if(Math.abs(u - .5)*2 > lidK) continue;
-      ctx.fillRect(x*R - 1, -yy*R - 1, 2.2, 2.2); ctx.fillRect(x*R - 1, yy*R - 1, 2.2, 2.2); } }
-  /* lashes grow outward */
-  ctx.lineCap = "round";
+function progress(){ var b = sec.getBoundingClientRect(), span = sec.offsetHeight - innerHeight; return span > 0 ? cl(-b.top/span) : 0; }
+
+/* stages along the scroll: 0-.1 closed eye, .1-.55 lids open + iris grows, .55-.7 open, .7-1 dive */
+function draw(now){
+  raf = 0; if(!vis) return;
+  shown += (p - shown)*(calm ? 1 : .16); if(Math.abs(p - shown) < .0005) shown = p;
+  var t = now/1000, q = shown;
+  var open = ease((q - .08)/.42), iris = out((q - .12)/.45), dq = cl((q - .66)/.34), dive = dq*dq*dq;
+  var zMax = Math.hypot(W, H)/2/(R*.34*1.5)*1.05, z = 1 + dive*(zMax - 1); /* the pupil fills the screen exactly at the end */
+  ctx.setTransform(dpr,0,0,dpr,0,0); ctx.fillStyle = "#050505"; ctx.fillRect(0,0,W,H);
+  ctx.translate(W/2, H/2); ctx.scale(z, z);
+  var oh = Math.max(.012, open); /* how far the lids are apart */
+
+  /* inside the eye, clipped to the lids */
+  ctx.save(); ctx.beginPath();
+  for(var k=0;k<=60;k++){ var x = (k/60*2-1)*EW; ctx.lineTo(x*R, -lid(x)*oh*R); }
+  for(k=60;k>=0;k--){ var x2 = (k/60*2-1)*EW; ctx.lineTo(x2*R, lid(x2)*oh*R); }
+  ctx.closePath(); ctx.clip();
+  sclera.forEach(function(s){ var a = ease((open - s.d*.4)/.6); if(a <= 0) return; ctx.fillStyle = col(s.brick ? BRK : BUT, a*(s.brick ? .9 : .28 + .4*Math.max(0, 1 - (Math.hypot(s.x,s.y) - 1)/1.6))); ctx.fillRect(s.x*R - s.s/2, s.y*R - s.s/2, s.s, s.s); });
+  var br = 1 + (calm ? 0 : .015*Math.sin(t*2.4));
+  fibres.forEach(function(f){ var a = out((iris - f.d*.6)/.5); if(a <= 0) return;
+    var r0 = f.r0*R*br, r1 = r0 + f.len*.64*R*a, fl = calm ? 1 : .8 + .2*Math.sin(t*3 + f.a*9);
+    ctx.strokeStyle = col(f.brick ? BRK : BUT, (f.brick ? .95 : .55)*a*fl); ctx.lineWidth = f.w;
+    ctx.beginPath(); ctx.moveTo(Math.cos(f.a)*r0, Math.sin(f.a)*r0); ctx.lineTo(Math.cos(f.a)*r1, Math.sin(f.a)*r1); ctx.stroke(); });
+  var pr = R*.34*br*(1 + dive*.5);
+  ctx.fillStyle = "#050505"; ctx.beginPath(); ctx.arc(0, 0, pr, 0, 6.2832); ctx.fill();
+  ctx.strokeStyle = col(BRK, iris); ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, pr, 0, 6.2832); ctx.stroke();
+  if(open > .6 && dive < .03){ ctx.fillStyle = col(BUT, (open - .6)*2.5); ctx.beginPath(); ctx.arc(-pr*.42, -pr*.42, pr*.15, 0, 6.2832); ctx.fill(); }
+  ctx.restore();
+
+  /* the lids: butter lines, like the logo; lashes hang from the upper lid when closed and lift as it opens */
+  ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.strokeStyle = col(BUT, 1);
+  ctx.beginPath(); for(k=0;k<=80;k++){ var x3 = (k/80*2-1)*EW; ctx.lineTo(x3*R, -lid(x3)*oh*R); } ctx.stroke();
+  ctx.beginPath(); for(k=0;k<=80;k++){ var x4 = (k/80*2-1)*EW; ctx.lineTo(x4*R, lid(x4)*oh*R); } ctx.stroke();
+  ctx.strokeStyle = col(BRK, 1); ctx.lineWidth = 2.2;
   lashes.forEach(function(l){
-    var k = out((eyeP - l.d)/.6); if(k <= 0) return;
-    var x = l.x*R, y = l.y*R, L = l.len*R*k;
-    ctx.strokeStyle = rgba(DEEP, .75*k); ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + Math.cos(l.a)*L, y + Math.sin(l.a)*L); ctx.stroke();
-    ctx.fillStyle = rgba(BRK, .9*k); ctx.fillRect(x + Math.cos(l.a)*L - 1, y + Math.sin(l.a)*L - 1, 2, 2);
+    var x = l.u*EW, y = -lid(x)*oh, nx = x/EW;
+    var ang = (1 - open)*(Math.PI/2 + nx*.5) + open*(-Math.PI/2 + nx*1.1); /* down when closed, up and out when open */
+    var L = l.len*R*(1 + .25*open);
+    ctx.beginPath(); ctx.moveTo(x*R, y*R); ctx.lineTo(x*R + Math.cos(ang)*L, y*R + Math.sin(ang)*L); ctx.stroke();
   });
-  /* the first ring of light, out of the dark */
-  ctx.strokeStyle = rgba(BRK, .9*ringP*(1 - eyeP*.4)); ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(0, 0, R*.36*ringP*breathe, 0, 6.2832); ctx.stroke();
-  /* iris fibres burst from the pupil's edge */
-  fibres.forEach(function(f){
-    var k = out((irisP - f.d)/.65); if(k <= 0) return;
-    var r0 = f.r0*R*breathe, r1 = r0 + f.len*.62*R*k, flick = .75 + .25*Math.sin(t*9 + f.a*7);
-    var c = f.c < .55 ? BRK : f.c < .85 ? BUT : DEEP;
-    ctx.strokeStyle = rgba(c, (.18 + .5*(1-f.len))*k*flick); ctx.lineWidth = f.w;
-    ctx.beginPath(); ctx.moveTo(Math.cos(f.a)*r0, Math.sin(f.a)*r0); ctx.lineTo(Math.cos(f.a)*r1, Math.sin(f.a)*r1); ctx.stroke();
-  });
-  /* sparks thrown off as the iris forms */
-  sparks.forEach(function(s){
-    var k = (t - .3 - s.d*.8)/1.4; if(k <= 0 || k >= 1) return;
-    var d = (.4 + s.v*k*1.6)*R; ctx.fillStyle = rgba(s.d < .5 ? BRK : BUT, (1-k)*.9);
-    ctx.fillRect(Math.cos(s.a)*d, Math.sin(s.a)*d*.7, s.s, s.s);
-  });
-  ctx.globalCompositeOperation = "source-over";
-  /* pupil and glint */
-  var pr = R*.34*breathe*(1 + dive*.6);
-  ctx.fillStyle = "#050505"; ctx.beginPath(); ctx.arc(0, 0, pr*Math.max(ringP, .01), 0, 6.2832); ctx.fill();
-  if(eyeP > .3 && dive < .04){ ctx.fillStyle = rgba(BUT, (eyeP - .3)*1.2*(1 - dive)); ctx.beginPath(); ctx.arc(-pr*.42, -pr*.42, pr*.14, 0, 6.2832); ctx.fill(); }
-  /* hand over to the page once the pupil fills the screen */
-  if(t >= T_DIVE){ finish(); return; }
-  requestAnimationFrame(frame);
+
+  if(hint) hint.style.opacity = (1 - ease(q/.08)).toFixed(3);
+  if(!calm && (Math.abs(p - shown) > .0005 || (q > .08 && q < .98))) raf = requestAnimationFrame(draw);
 }
-function finish(){
-  if(done) return; done = true;
-  el.classList.add("out"); root.classList.remove("intro-on");
-  setTimeout(function(){ el.remove(); }, 900);
-}
-function skip(){ finish(); }
-["pointerdown","keydown","wheel","touchstart"].forEach(function(ev){ addEventListener(ev, skip, {once:true, passive:true}); });
-var sk = el.querySelector(".intro-skip"); if(sk) sk.addEventListener("click", skip);
-root.classList.add("intro-on");
-requestAnimationFrame(frame);
+function kick(){ p = progress(); if(!raf) raf = requestAnimationFrame(draw); }
+addEventListener("scroll", kick, {passive:true});
+new IntersectionObserver(function(es){ vis = es[0].isIntersecting; if(vis) kick(); }).observe(sec);
+kick();
 })();

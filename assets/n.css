@@ -626,10 +626,14 @@ html:not(.calm) .pil-ix::before{transition:none}
 .menu-book{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:99px;background:var(--butter);color:var(--ink)!important;font:500 15px var(--sans);text-decoration:none}
 .menu-foot{align-items:center;gap:16px;flex-wrap:wrap}
 
-/* Opening: the particle eye */
-.intro{position:fixed;inset:0;z-index:2000;background:#050505;transition:opacity .9s var(--ease)}
-.intro canvas{position:absolute;inset:0;width:100%;height:100%}
-.intro.out{opacity:0;pointer-events:none}
-.intro-skip{position:absolute;right:var(--m);bottom:24px;background:none;border:1px solid rgba(246,231,193,.2);border-radius:99px;color:rgba(246,231,193,.6);font:500 12px var(--sans);letter-spacing:.08em;padding:8px 14px;cursor:pointer}
-.no-intro .intro{display:none}
-html.intro-on body{overflow:hidden}
+/* Opening: scroll to open the eye */
+.intro{position:relative;height:340vh;background:#050505}
+.intro-stage{position:sticky;top:0;height:100svh;overflow:hidden}
+.intro-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.intro-hint{position:absolute;left:50%;bottom:12vh;transform:translateX(-50%);margin:0;display:flex;flex-direction:column;align-items:center;gap:12px;font:400 11px var(--caps);letter-spacing:.3em;text-transform:uppercase;color:rgba(246,231,193,.7);pointer-events:none}
+.intro-hint i{width:1px;height:42px;background:linear-gradient(var(--butter),transparent);animation:hintDrop 1.8s ease-in-out infinite}
+@keyframes hintDrop{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.intro-skip{position:absolute;right:var(--m);bottom:24px;font:500 12px var(--sans);letter-spacing:.06em;color:rgba(246,231,193,.6);text-decoration:none;border:1px solid rgba(246,231,193,.2);border-radius:99px;padding:9px 15px}
+.intro-skip:hover{color:var(--butter);border-color:var(--butter)}
+@media (max-width:600px){ .intro{height:280vh} }
+.calm .intro{height:auto}.calm .intro-stage{position:relative}
