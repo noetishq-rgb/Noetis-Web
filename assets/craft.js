@@ -38,17 +38,11 @@ Array.prototype.forEach.call(blocks, function(b, k){
 var io = new IntersectionObserver(function(es){
   es.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add("rv-on"); io.unobserve(e.target); } });
 }, {rootMargin:"0px 0px -12% 0px", threshold:.01});
-document.querySelectorAll(".rv-h, .rv-b").forEach(function(el){ io.observe(el); });
+document.querySelectorAll(".rv-h, .rv-b").forEach(function(el){ if(!el.closest(".hx")) io.observe(el); });
 
-/* Hero: comes in as the eye journey hands over */
-var hero = document.querySelector(".hx");
-if(hero){
-  var hio = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && e.intersectionRatio > .3){ hero.classList.add("rv-on"); var h = hero.querySelector(".hx-h"); h && h.classList.add("rv-on"); hio.disconnect(); } }); }, {threshold:[0,.3,.5]});
-  hio.observe(hero);
-  var hh = hero.querySelector(".hx-h"); if(hh) hh.style.setProperty("--d0", "250ms");
-}
+var hh = document.querySelector(".hx-h"); if(hh) hh.style.setProperty("--d0", "150ms");
 /* If something is already on screen at load (deep link), show it at once */
-requestAnimationFrame(function(){ document.querySelectorAll(".rv-h, .rv-b").forEach(function(el){ var r = el.getBoundingClientRect(); if(r.top < innerHeight && r.bottom > 0) el.classList.add("rv-on"); }); });
+requestAnimationFrame(function(){ document.querySelectorAll(".rv-h, .rv-b").forEach(function(el){ if(el.closest(".hx")) return; var r = el.getBoundingClientRect(); if(r.top < innerHeight && r.bottom > 0) el.classList.add("rv-on"); }); });
 
 if(reduce) return;
 
