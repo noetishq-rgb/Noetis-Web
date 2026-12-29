@@ -327,3 +327,13 @@ layout(); onScroll(); loop();
 var mb = $("motionBtn"); mb.textContent = calm ? "Turn motion on" : "Reduce motion";
 mb.addEventListener("click", function(){ N.store.set("noetis-calm", calm ? "0" : "1"); location.reload(); });
 })();
+/* Header: mark the section you are in */
+(function(){
+  var links = document.querySelectorAll('.nav a[href^="#"], .menu nav a[href^="#"]'); if(!links.length) return;
+  var map = [["hero",""],["who",""],["services","services"],["top","how"],["how","how"],["desk","how"],["about","about"],["talk","talk"]], cur = null, rq = 0;
+  function mark(){ rq = 0; var mid = innerHeight*.5, k = "";
+    map.forEach(function(m){ var el = document.getElementById(m[0]); if(el && el.getBoundingClientRect().top <= mid) k = m[1]; });
+    if(k === cur) return; cur = k;
+    Array.prototype.forEach.call(links, function(a){ var on = !!k && a.getAttribute("href") === "#"+k; a.classList.toggle("on", on); if(on) a.setAttribute("aria-current","true"); else a.removeAttribute("aria-current"); }); }
+  addEventListener("scroll", function(){ if(!rq) rq = requestAnimationFrame(mark); }, {passive:true}); mark();
+})();

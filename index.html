@@ -34,7 +34,7 @@
 <div class="menu" id="menu" hidden>
   <div class="menu-eye eye" id="menuEye" aria-hidden="true"></div>
   <nav aria-label="Index">
-    <a href="#top"><span>01</span>Home</a>
+    <a href="#hero"><span>01</span>Home</a>
     <a href="#services"><span>02</span>Services</a>
     <a href="#how"><span>03</span>How we work</a>
     <a href="#about"><span>04</span>About</a>
@@ -228,9 +228,16 @@
 <!-- A service, full screen: how it works, chapter by chapter -->
 <div class="svx" id="svx" role="dialog" aria-modal="true" aria-labelledby="svxH" hidden>
   <div class="svx-top">
-    <button type="button" class="svx-back" id="svxBack"><span aria-hidden="true">←</span> All services</button>
-    <div class="svx-tabs" id="svxTabs" role="tablist" aria-label="Services"></div>
-    <div class="svx-tr"><button type="button" class="nav-cta" id="svxBook">Book a call</button><button type="button" class="svx-close" id="svxClose">Close <span aria-hidden="true">×</span></button></div>
+    <div class="svx-tl">
+      <button type="button" class="svx-back" id="svxBack" aria-label="Back to all services"><span aria-hidden="true">←</span><em>All services</em></button>
+      <label class="svx-pick"><span class="sr">Service</span><select id="svxPick"></select></label>
+    </div>
+    <nav class="svx-sec" id="svxSec" aria-label="Sections">
+      <button type="button" data-go="0" class="on">Overview</button><button type="button" data-go="1">How it works</button><button type="button" data-go="2">What you get</button>
+      <i class="svx-ind" id="svxInd" aria-hidden="true"></i>
+    </nav>
+    <div class="svx-tr"><button type="button" class="nav-cta" id="svxBook">Book a call</button><button type="button" class="svx-close" id="svxClose" aria-label="Close">Close <span aria-hidden="true">×</span></button></div>
+    <span class="svx-prog" aria-hidden="true"><i id="svxProg"></i></span>
   </div>
   <div class="svx-scroll" id="svxScroll"></div>
 </div>

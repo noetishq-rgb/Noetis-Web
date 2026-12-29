@@ -99,8 +99,9 @@ function build(name){
 }
 
 /* ---------- Page ---------- */
-var scroller = $("svxScroll"), tabs = $("svxTabs");
-tabs.innerHTML = S.map(function(s, k){ return '<button type="button" role="tab" data-s="'+k+'">'+s.name+'</button>'; }).join("");
+var scroller = $("svxScroll"), pick = $("svxPick"), secNav = $("svxSec"), secBtns = secNav.querySelectorAll("[data-go]"), ind = $("svxInd"), progBar = $("svxProg");
+pick.innerHTML = S.map(function(s, k){ return '<option value="'+k+'">'+s.name+'</option>'; }).join("");
+pick.addEventListener("change", function(){ si = +pick.value; render(); });
 var si = 0, lastFocus = null, cv, ctx, sec, steps, bar, bgc, finT = 0;
 function em(a){ return a[0]+'<em>'+a[1]+'</em>'; }
 function render(){
@@ -115,12 +116,11 @@ function render(){
     + '<div class="sv-step" data-r=".72,.84"><h3 class="sv-h">Put them <em>together.</em></h3></div>'
     + '<div class="sv-step" data-r=".84,1.01"><h3 class="sv-h">'+em(s.end)+'</h3></div>'
     + '</div></div></section>'
-    + '<section class="sv-get"><div><p class="sv-k">What you get</p><h3 class="sv-h">'+s.name+', <em>end to end.</em></h3><p class="sv-p">Every engagement is scoped to your brand, in writing, before anything starts.</p></div>'
+    + '<section class="sv-get" id="svGet"><div><p class="sv-k">What you get</p><h3 class="sv-h">'+s.name+', <em>end to end.</em></h3><p class="sv-p">Every engagement is scoped to your brand, in writing, before anything starts.</p></div>'
     + '<div><ul>'+s.gets.map(function(g){ return '<li>'+g+'</li>'; }).join("")+'</ul><div class="sv-ctas"><button type="button" class="btn" data-book>'+s.cta+' <span aria-hidden="true">→</span></button><button type="button" class="btn-line" data-next>Next: '+S[(si+1)%S.length].name+'</button></div></div></section>';
   cv = $("svCv"); ctx = cv.getContext("2d"); sec = $("svFx"); bar = $("svBar"); bgc = $("svBg");
   steps = Array.prototype.slice.call(document.querySelectorAll("#svSteps .sv-step")).map(function(el){ var r = el.dataset.r.split(","); return {el:el, a:+r[0], b:+r[1]}; });
-  Array.prototype.forEach.call(tabs.children, function(b, k){ b.classList.toggle("on", k === si); b.setAttribute("aria-selected", k === si); });
-  var tb = tabs.children[si]; tabs.scrollLeft = tb.offsetLeft - (tabs.clientWidth - tb.offsetWidth)/2;
+  pick.value = si; curSec = -1;
   scroller.scrollTop = 0; size(); drawBg(); onScroll();
 }
 function size(){
@@ -143,7 +143,21 @@ function onScroll(){
   steps.forEach(function(s){ s.el.classList.toggle("on", prog >= s.a && prog < s.b); });
   bar.firstChild.style.transform = "scaleX("+prog.toFixed(3)+")";
   if(prog < .84) finT = 0;
+  /* which of the three sections we are in */
+  var y = scroller.scrollTop + scroller.clientHeight*.5, g = $("svGet");
+  setSec(y < sec.offsetTop ? 0 : (g && y >= g.offsetTop ? 2 : 1));
+  var max = scroller.scrollHeight - scroller.clientHeight; progBar.style.transform = "scaleX("+(max > 0 ? scroller.scrollTop/max : 0).toFixed(3)+")";
   run();
+}
+var curSec = -1;
+function setSec(k){
+  if(k === curSec) return; curSec = k;
+  Array.prototype.forEach.call(secBtns, function(b, j){ b.classList.toggle("on", j === k); if(j === k) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+  var b = secBtns[k]; ind.style.width = b.offsetWidth+"px"; ind.style.transform = "translateX("+b.offsetLeft+"px)";
+}
+function goSec(k){
+  var t = k === 0 ? 0 : k === 1 ? sec.offsetTop + (sec.offsetHeight - scroller.clientHeight)*.2 : $("svGet").offsetTop - 60;
+  scroller.scrollTo({top: t, behavior: calm ? "auto" : "smooth"});
 }
 scroller.addEventListener("scroll", onScroll, {passive:true});
 
@@ -213,7 +227,7 @@ function open(k, x, y){
   root.style.setProperty("--cx", (x != null ? x : innerWidth/2)+"px"); root.style.setProperty("--cy", (y != null ? y : innerHeight/2)+"px");
   root.hidden = false; document.body.style.overflow = "hidden"; render();
   if(!pushed){ try{ history.pushState({svx:1}, ""); pushed = true; }catch(e){} }
-  requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add("open"); size(); run(); }); });
+  requestAnimationFrame(function(){ requestAnimationFrame(function(){ root.classList.add("open"); size(); curSec = -1; onScroll(); }); });
   $("svxClose").focus({preventScroll:true});
 }
 var pushed = false;
@@ -225,10 +239,10 @@ function close(fromHistory){
 function book(){ var sel = $("f-svc"); if(sel){ sel.value = S[si].sel; sel.dispatchEvent(new Event("change")); } close(); setTimeout(function(){ var t = $("talk"); if(t) scrollTo({top: t.getBoundingClientRect().top + scrollY - 70, behavior: calm ? "auto" : "smooth"}); }, 350); }
 root.addEventListener("click", function(e){
   var b;
-  if((b = e.target.closest("[data-s]"))){ si = +b.dataset.s; render(); return; }
+  if((b = e.target.closest("[data-go]"))){ goSec(+b.dataset.go); return; }
   if(e.target.closest("[data-book]") || e.target.closest("#svxBook")){ book(); return; }
   if(e.target.closest("[data-next]")){ si = (si+1)%S.length; render(); return; }
-  if(e.target.closest("[data-how]")){ scroller.scrollTo({top: sec.offsetTop, behavior: calm ? "auto" : "smooth"}); }
+  if(e.target.closest("[data-how]")){ goSec(1); }
 });
 $("svxClose").addEventListener("click", close);
 $("svxBack").addEventListener("click", close);
