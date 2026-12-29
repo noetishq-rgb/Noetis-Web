@@ -302,7 +302,12 @@ em{font-style:italic;color:var(--brick-tx)}
 .desk-lede{margin:18px 0 0;color:var(--b70);font-size:16px;max-width:40ch}
 .desk-cta{display:inline-block;margin-top:28px;font-size:15px;text-decoration:none}
 .desk-r{position:relative;perspective:1600px}
-.desk-r .app{transform:rotateY(-9deg) rotateX(4deg);transform-origin:left center;-webkit-mask-image:linear-gradient(180deg,#000 45%,transparent 96%);mask-image:linear-gradient(180deg,#000 45%,transparent 96%);pointer-events:none;user-select:none}
+.desk-r .app{height:auto;transform:rotateY(-7deg) rotateX(3deg);transform-origin:left center;pointer-events:none;user-select:none}
+.desk-cap{margin:14px 0 0;font-size:12px;color:var(--b45)}
+.desk-f{list-style:none;margin:26px 0 0;padding:0}
+.desk-f li{padding:12px 0;border-top:1px solid var(--line);font-size:14px;color:var(--b70)}
+.desk-f li:last-child{border-bottom:1px solid var(--line)}
+.desk-f b{display:block;font:400 20px/1.2 var(--serif);color:var(--butter);margin-bottom:3px}
 .rx{filter:blur(5px);opacity:.8}
 .app-seg span,.app-nav span{display:block;font:500 12px var(--sans);color:var(--b70);padding:6px 10px;border-radius:9px}
 .app-seg span{flex:1;text-align:center;border-radius:99px}
@@ -409,7 +414,7 @@ em{font-style:italic;color:var(--brick-tx)}
 @media (max-width:860px){
   .desk-pin{grid-template-columns:1fr}
   .desk-r .app{transform:none}
-  .app{height:420px}
+  .app{height:auto}
   .app-main{padding:16px}
   .ap-two{grid-template-columns:1fr}
   .ap-kpis b{font-size:19px}
