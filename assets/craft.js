@@ -40,7 +40,8 @@ var io = new IntersectionObserver(function(es){
 }, {rootMargin:"0px 0px -12% 0px", threshold:.01});
 document.querySelectorAll(".rv-h, .rv-b").forEach(function(el){ if(!el.closest(".hx")) io.observe(el); });
 
-var hh = document.querySelector(".hx-h"); if(hh) hh.style.setProperty("--d0", "150ms");
+var hh = document.querySelector(".hx-h"), hxEl = document.querySelector(".hx"); if(hh) hh.style.setProperty("--d0", "150ms");
+setTimeout(function(){ hxEl && hxEl.classList.add("hx-in"); hh && hh.classList.add("rv-on"); }, 120);
 /* If something is already on screen at load (deep link), show it at once */
 requestAnimationFrame(function(){ document.querySelectorAll(".rv-h, .rv-b").forEach(function(el){ if(el.closest(".hx")) return; var r = el.getBoundingClientRect(); if(r.top < innerHeight && r.bottom > 0) el.classList.add("rv-on"); }); });
 

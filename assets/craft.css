@@ -121,3 +121,9 @@
 .pil-roll{display:inline-block;height:1em;overflow:hidden;color:var(--butter)}
 .pil-roll span{display:block;height:1em;transform:translateY(calc(var(--pi,0)*-1em))}
 .calm .field .pil-ix li[data-s]{opacity:.3}.calm .field .pil-ix li[data-s].on{opacity:1}
+
+/* Opening animation removed (Hq 2026-12-30): the first screen is the page's first view */
+.intro{height:auto!important}
+.intro-stage{position:relative!important;height:auto!important;min-height:100svh;overflow:hidden}
+.intro-stage .hx{position:relative;inset:auto;min-height:100svh}
+.hero-anchor{top:0;bottom:auto}
