@@ -7,7 +7,7 @@
 .hx-k span+span::before{content:"·";margin-right:28px;color:var(--b20)}
 .hx-k em{font-style:normal;color:var(--brick-tx)}
 .hero .hx-mark{width:min(44vw,600px);max-width:none;margin:0 auto clamp(28px,5vh,52px)}
-.hero-eye .lash{stroke:#A33A2A}
+
 .hx-grid{display:flex;flex-direction:column;align-items:center;width:100%}
 .hero h1.hx-h{margin:0;max-width:20ch;font:400 clamp(38px,4.4vw,76px)/1.02 var(--serif);letter-spacing:-.03em}
 .hx-side{display:flex;flex-direction:column;align-items:center;gap:0;width:100%}
