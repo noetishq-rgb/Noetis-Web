@@ -15,6 +15,12 @@ document.addEventListener("click", function(e){
   var el = e.target.closest && e.target.closest("[data-book-call]"); if(!el) return;
   if(el.tagName === "A" && (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1)) return; /* let people open a new tab on purpose */
   e.preventDefault(); e.stopImmediatePropagation();
-  location.assign(BOOKING_URL);
+  go();
 }, true);
+/* Inside an embedded preview (an iframe), Cal.com cannot load in the frame: leave the frame, or open a tab */
+function go(){
+  if(window.top === window){ location.assign(BOOKING_URL); return; }
+  try{ window.top.location.href = BOOKING_URL; return; }catch(err){}
+  var w = window.open(BOOKING_URL, "_blank", "noopener"); if(!w) location.assign(BOOKING_URL);
+}
 })();
