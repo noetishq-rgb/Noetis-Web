@@ -49,16 +49,63 @@ if(reduce) return;
 
 /* Cursor (fine pointers only) */
 if(matchMedia("(hover:hover) and (pointer:fine)").matches){
+  /* The cursor is a small NOETIS eye. It flies after the pointer, leans into its motion, looks where it is heading,
+     blinks now and then, opens wide when it notices something you can click, and dozes off when you stop. */
   var cx = document.createElement("div"); cx.className = "cx hide"; cx.setAttribute("aria-hidden", "true");
-  cx.innerHTML = '<span class="cx-d"></span><span class="cx-l"></span>'; document.body.appendChild(cx);
-  var lbl = cx.querySelector(".cx-l"), mx = -99, my = -99, x = -99, y = -99, raf = 0;
-  function loop(){ x += (mx - x)*.22; y += (my - y)*.22; cx.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0)"; raf = (Math.abs(mx - x) + Math.abs(my - y) > .2) ? requestAnimationFrame(loop) : 0; }
-  addEventListener("pointermove", function(e){ mx = e.clientX; my = e.clientY; cx.classList.remove("hide"); if(!raf) raf = requestAnimationFrame(loop); }, {passive:true});
+  cx.innerHTML = '<span class="cx-dot"></span><span class="cx-eye"><svg viewBox="-24 -24 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round">' +
+    '<defs><clipPath id="cxClip"><path class="cx-clip"/></clipPath></defs>' +
+    '<g clip-path="url(#cxClip)"><rect x="-24" y="-24" width="48" height="48" fill="#F6E7C1"/><g class="cx-iris"><circle r="6.6" fill="#050505"/><circle cx="2.3" cy="-2.4" r="1.9" fill="#F6E7C1"/><circle cx="-2.2" cy="2.2" r=".8" fill="#F6E7C1"/></g></g>' +
+    '<path class="cx-up" stroke="#F6E7C1" stroke-width="2.2"/><path class="cx-lo" stroke="#F6E7C1" stroke-width="2"/><path class="cx-lash" stroke="#F6E7C1" stroke-width="2"/></svg></span><span class="cx-l"></span>';
+  document.body.appendChild(cx); document.documentElement.classList.add("cx-on");
+  var lbl = cx.querySelector(".cx-l"), eyeW = cx.querySelector(".cx-eye"), dot = cx.querySelector(".cx-dot");
+  var clip = cx.querySelector(".cx-clip"), up = cx.querySelector(".cx-up"), lo = cx.querySelector(".cx-lo"), lash = cx.querySelector(".cx-lash"), iris = cx.querySelector(".cx-iris");
+  var mx = -99, my = -99, x = -99, y = -99, vx = 0, vy = 0, tilt = 0, open = 0, openT = 1, sc = 1, scT = 1, lookX = 0, lookY = 0;
+  var lastMove = performance.now(), nextBlink = performance.now() + 2500, blinkT = -1, hover = false, raf = 0, last = 0;
+  function q(t, a, b, c){ var m = 1 - t; return m*m*a + 2*m*t*b + t*t*c; }
+  function shape(o){
+    var hw = 16, lc = 9, uc = lc + (-24 - lc)*o;          // closed: upper lid lies on the lower lid (the logo's resting eye)
+    up.setAttribute("d", "M" + -hw + " 0 Q0 " + uc.toFixed(2) + " " + hw + " 0");
+    lo.setAttribute("d", "M" + -hw + " 0 Q0 " + lc + " " + hw + " 0"); lo.style.opacity = Math.min(1, o*3).toFixed(2);
+    clip.setAttribute("d", "M" + -hw + " 0 Q0 " + uc.toFixed(2) + " " + hw + " 0 Q0 " + lc + " " + -hw + " 0Z");
+    var d = "";
+    [.3, .5, .7].forEach(function(t){
+      var px = q(t, -hw, 0, hw), py = q(t, 0, uc, 0), dx = (t - .5)*1.3, dy = o > .5 ? -1 : 1, L = 5;
+      d += "M" + px.toFixed(2) + " " + py.toFixed(2) + " L" + (px + dx*L*.8).toFixed(2) + " " + (py + dy*L).toFixed(2) + " ";
+    });
+    lash.setAttribute("d", d);
+  }
+  function frame(now){
+    var dt = Math.min(.05, (now - (last || now))/1000); last = now;
+    var k = 1 - Math.exp(-dt*11), tx = mx + 22, ty = my + 20, nx = x + (tx - x)*k, ny = y + (ty - y)*k;
+    vx += ((nx - x)/Math.max(dt, .001) - vx)*.2; vy += ((ny - y)/Math.max(dt, .001) - vy)*.2; x = nx; y = ny;
+    tilt += (Math.max(-28, Math.min(28, vx*.03)) - tilt)*.15;
+    /* look where it's heading, or at you when still */
+    var sp = Math.hypot(vx, vy), lx = sp > 30 ? vx/sp : 0, ly = sp > 30 ? vy/sp : 0;
+    lookX += (lx*4.2 - lookX)*.18; lookY += (ly*2.4 - lookY)*.18;
+    /* doze after 5s still; blink every few seconds; wide open when it notices a link */
+    var idle = now - lastMove > 5000;
+    openT = idle ? 0 : hover ? 1 : .82;
+    if(!idle && now > nextBlink){ blinkT = now; nextBlink = now + 2600 + Math.random()*3800; }
+    var b = blinkT > 0 ? (now - blinkT)/220 : 2, blink = b < 1 ? Math.sin(b*Math.PI) : 0;
+    open += (openT - open)*(idle ? .04 : .2);
+    var o = Math.max(0, open*(1 - blink));
+    shape(o);
+    iris.setAttribute("transform", "translate(" + lookX.toFixed(2) + " " + (lookY + 1.2).toFixed(2) + ") scale(" + (hover ? .86 : 1) + ")");
+    sc += (scT - sc)*.18;
+    dot.style.transform = "translate3d(" + mx.toFixed(1) + "px," + my.toFixed(1) + "px,0)";
+    eyeW.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + tilt.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
+    lbl.style.transform = "translate3d(" + x.toFixed(1) + "px," + (y + 30*sc).toFixed(1) + "px,0)";
+    raf = requestAnimationFrame(frame);
+  }
+  addEventListener("pointermove", function(e){ mx = e.clientX; my = e.clientY; lastMove = performance.now(); if(x < -50){ x = mx; y = my; } cx.classList.remove("hide"); if(!raf) raf = requestAnimationFrame(frame); }, {passive:true});
   document.addEventListener("pointerleave", function(){ cx.classList.add("hide"); });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden && raf){ cancelAnimationFrame(raf); raf = 0; last = 0; } });
+  addEventListener("pointerdown", function(){ blinkT = performance.now(); });
   document.addEventListener("pointerover", function(e){
     var t = e.target, L = t.closest && t.closest("[data-cursor]"), A = t.closest && t.closest("a, button, select, label, [role=button], summary");
-    var T = t.closest && t.closest("input:not([type=checkbox]):not([type=radio]), textarea, [contenteditable]");
-    cx.classList.toggle("on-lbl", !!L); cx.classList.toggle("on-link", !L && !!A); cx.classList.toggle("on-text", !L && !A && !!T);
+    var T = t.closest && t.closest("input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]");
+    hover = !!(L || A); scT = T ? 0 : L ? 1.45 : A ? 1.3 : 1;
+    cx.classList.toggle("on-lbl", !!L); cx.classList.toggle("on-link", !L && !!A); cx.classList.toggle("on-text", !!T);
     if(L) lbl.textContent = L.getAttribute("data-cursor");
   });
   /* label the moments where a word helps */

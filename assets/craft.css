@@ -63,15 +63,17 @@
 .intro-hint,.intro-skip{z-index:3;transition:opacity .5s}
 @media (max-width:900px) and (max-height:760px){.hx-sub{display:none}.hero.hx{padding-top:84px}.hx-svcs a{padding:9px 0}}
 
-/* ---------- Cursor: a butter dot that opens into a label ---------- */
-.cx{position:fixed;left:0;top:0;z-index:2000;pointer-events:none;mix-blend-mode:normal}
-.cx-d{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:var(--butter);transition:width .45s var(--ease),height .45s var(--ease),margin .45s var(--ease),background .3s,opacity .3s}
-.cx-l{position:absolute;left:0;top:0;transform:translate(-50%,-50%) scale(.6);opacity:0;font:500 11px/1 var(--sans);letter-spacing:.04em;color:var(--ink);white-space:nowrap;transition:opacity .3s,transform .45s var(--ease)}
-.cx.on-link .cx-d{width:44px;height:44px;margin:-22px 0 0 -22px;background:rgba(246,231,193,.12);box-shadow:inset 0 0 0 1px var(--b45)}
-.cx.on-lbl .cx-d{width:84px;height:84px;margin:-42px 0 0 -42px;background:var(--butter)}
-.cx.on-lbl .cx-l{opacity:1;transform:translate(-50%,-50%)}
-.cx.on-text .cx-d{width:2px;height:24px;margin:-12px 0 0 -1px;border-radius:1px}
-.cx.hide .cx-d{opacity:0}
+/* ---------- Cursor: a small living NOETIS eye ---------- */
+.cx{position:fixed;left:0;top:0;z-index:2000;pointer-events:none}
+.cx-dot{position:absolute;left:0;top:0;width:4px;height:4px;margin:-2px 0 0 -2px;border-radius:50%;background:var(--brick-tx);transition:opacity .3s}
+.cx-eye{position:absolute;left:0;top:0;width:44px;height:44px;margin:-22px 0 0 -22px;transition:opacity .3s;will-change:transform}
+.cx-eye svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 6px rgba(0,0,0,.45))}
+.cx-l{position:absolute;left:0;top:0;padding:6px 10px;border-radius:99px;background:var(--butter);color:var(--ink);font:500 11px/1 var(--sans);letter-spacing:.03em;white-space:nowrap;opacity:0;translate:-50% 0;transition:opacity .25s}
+.cx.on-lbl .cx-l{opacity:1}
+.cx.on-text .cx-eye{opacity:0}
+.cx.hide .cx-eye,.cx.hide .cx-dot{opacity:0}
+html.cx-on body, html.cx-on a, html.cx-on button, html.cx-on [role=button], html.cx-on label, html.cx-on summary{cursor:none}
+html.cx-on input, html.cx-on textarea, html.cx-on select{cursor:auto}
 @media (hover:none),(pointer:coarse){.cx{display:none}}
 
 /* ---------- Details ---------- */
