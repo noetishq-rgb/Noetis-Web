@@ -27,6 +27,19 @@ var field = $("top"), cv = $("fieldCv"), ctx = cv.getContext("2d");
 var scenesEl = Array.prototype.slice.call(document.querySelectorAll(".sc"));
 var eyeC = document.querySelector(".eye-c"), bigEye = N.makeEye($("bigEye"), {stroke:5.6});
 var pilIx = $("pilIx"), pilItems = Array.prototype.slice.call(pilIx.querySelectorAll("li"));
+/* Pillar index: rail, gliding dot, words that wake as you pass them, a rolling counter */
+(function(){
+  pilItems.forEach(function(li){ var b = li.querySelector("b"), t = b && b.nextSibling; if(t && t.nodeType === 3){ var sp = document.createElement("span"); sp.textContent = t.textContent; li.replaceChild(sp, t); } });
+  var rail = document.createElement("li"); rail.className = "pil-rail"; rail.setAttribute("aria-hidden", "true"); rail.innerHTML = "<i></i><em></em>"; pilIx.insertBefore(rail, pilIx.firstChild);
+  var cnt = document.createElement("li"); cnt.className = "pil-cnt"; cnt.innerHTML = '<span class="pil-roll"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span></span><span class="pil-of">/ 05</span>'; pilIx.appendChild(cnt);
+})();
+var pilT = 0, pilV = 0, pilRaf = 0, pilLast = 0;
+function pilApply(v){
+  pilIx.style.setProperty("--pi", v.toFixed(4)); pilIx.style.setProperty("--fill", (v/4).toFixed(4));
+  pilItems.forEach(function(li, j){ var d = Math.abs(j - v), lit = Math.max(0, 1 - d); lit = lit*lit*(3 - 2*lit); li.style.setProperty("--lit", lit.toFixed(3)); li.style.setProperty("--past", (j < v ? 1 : 0)); });
+}
+function pilStep(now){ var dt = Math.min(.05, (now - (pilLast || now))/1000); pilLast = now; pilV += (pilT - pilV)*(1 - Math.exp(-dt*6.5)); if(Math.abs(pilT - pilV) < .0008) pilV = pilT; pilApply(pilV); if(pilV !== pilT) pilRaf = requestAnimationFrame(pilStep); else { pilRaf = 0; pilLast = 0; } }
+function pilGo(t){ pilT = t; if(calm){ pilV = t; pilApply(t); return; } if(!pilRaf) pilRaf = requestAnimationFrame(pilStep); }
 var W = 0, H = 0, dpr = 1, scene = -1, local = 0, ptr = {x:-999, y:-999, on:false}, ripples = [], eyeOpened = false;
 
 /* ---------- Points ---------- */
@@ -201,8 +214,8 @@ function onField(){
     el.style.opacity = o.toFixed(3); el.style.transform = "translateY(" + ((q < .5 ? 1 - inA : -(1 - outA))*28).toFixed(1) + "px)";
   });
   /* the index marker glides between the five ideas */
-  if(s >= 2 && s <= 6){ var pi = s - 2 + smooth(clamp((local - .8)/.2, 0, 1)); pilIx.style.setProperty("--pi", pi.toFixed(3));
-    pilItems.forEach(function(li, j){ li.style.setProperty("--lit", Math.max(0, 1 - Math.abs(j - pi)).toFixed(3)); }); }
+  /* the index follows the scroll continuously; a separate eased loop draws it */
+  if(s >= 2 && s <= 6) pilGo(clamp(s - 2 + local - .5, 0, 4)); else if(s < 2) pilGo(0); else pilGo(4);
   pilItems.forEach(function(li){ li.classList.toggle("on", +li.dataset.s === s); });
 }
 cv.addEventListener("pointermove", function(ev){ var b = cv.getBoundingClientRect(); ptr.x = ev.clientX - b.left; ptr.y = ev.clientY - b.top; ptr.on = true; });

@@ -106,3 +106,18 @@
   .js-rv .rv-i,.js-rv .rv-b,.js-rv .rv-line,.js-rv .hx .hx-k,.js-rv .hx .hx-side,.js-rv .hx .hx-foot{transition:none!important;transform:none!important;opacity:1!important;clip-path:none!important}
   .hx-scroll i::after{animation:none}
 }
+
+/* ---------- Pillar index: rail, gliding dot, words wake as you pass, rolling counter ---------- */
+.field .pil-ix{--h:46px;padding:0 0 0 30px;font:400 clamp(18px,1.4vw,23px)/1 var(--serif);letter-spacing:-.01em;color:var(--butter);transition:opacity .8s var(--ease),transform .9s var(--ease);transform:translateY(-50%) translateX(-14px)}
+.field .pil-ix.on{transform:translateY(-50%)}
+.field .pil-ix::before{display:none}
+.field .pil-ix li[data-s]{height:var(--h);padding:0;display:flex;align-items:center;white-space:nowrap;color:var(--butter)!important;opacity:calc(.24 + var(--lit,0)*.76);transform:translateX(calc(var(--lit,0)*14px));will-change:transform,opacity}
+.field .pil-ix li[data-s] b{display:inline;font-weight:500;color:color-mix(in srgb,var(--brick-tx) calc(max(var(--lit,0),var(--past,0)*.6)*100%),var(--butter))!important}
+.field .pil-ix li[data-s] span{display:inline}
+.pil-rail{position:absolute;left:0;top:calc(var(--h)/2);height:calc(var(--h)*4);width:1px;background:rgba(246,231,193,.08)}
+.pil-rail i{position:absolute;left:0;top:0;width:1px;height:100%;background:var(--brick-tx);transform:scaleY(var(--fill,0));transform-origin:top}
+.pil-rail em{position:absolute;left:-4px;top:0;width:9px;height:9px;margin-top:-4.5px;border-radius:50%;background:var(--brick-tx);box-shadow:0 0 0 5px rgba(207,92,71,.16);transform:translateY(calc(var(--pi,0)*var(--h)))}
+.pil-cnt{display:flex;gap:8px;align-items:baseline;margin-top:22px;padding-left:0;font:500 11px/1 var(--mono);color:var(--b45);letter-spacing:.04em}
+.pil-roll{display:inline-block;height:1em;overflow:hidden;color:var(--butter)}
+.pil-roll span{display:block;height:1em;transform:translateY(calc(var(--pi,0)*-1em))}
+.calm .field .pil-ix li[data-s]{opacity:.3}.calm .field .pil-ix li[data-s].on{opacity:1}
